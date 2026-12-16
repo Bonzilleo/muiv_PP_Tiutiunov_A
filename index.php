@@ -170,12 +170,40 @@ try {
                     <a href="catalog.php">Открыть всю витрину &rarr;</a>
                 </div>
 
-                <div class="card">
+                <?php if (!empty($featuredRewards)): ?>
+                    <div class="grid-3">
+                        <?php foreach ($featuredRewards as $reward): ?>
+                            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                                <div>
+                                    <span class="role-tag"
+                                        style="margin-bottom: 8px; color: var(--text-main);"><?= htmlspecialchars($reward['reward_type']) ?></span>
+                                    <h3 style="font-size: 1.08rem; margin-bottom: 8px;">
+                                        <a> 
+                                            <?= htmlspecialchars($reward['title']) ?>
+                                        </a>
+                                    </h3>
+                                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+                                        Минимальный уровень: <strong><?= htmlspecialchars($reward['level_name']) ?></strong><br>
+                                        В наличии: <?= (int) $reward['stock_qty'] ?> шт.
+                                    </p>
+                                </div>
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                                    <strong style="color: var(--accent); font-size: 1.05rem;">
+                                        <?= (int) $reward['cost_points'] ?> баллов
+                                    </strong>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="card">
                         <p style="color: var(--text-muted);">
                             Витрина наград программы лояльности еще наполняется. Актуальный перечень скоро появится в
                             каталоге.
                         </p>
-                </div>
+                    </div>
+                <?php endif; ?>
             </section>
 
             <section>
@@ -185,11 +213,34 @@ try {
                     <a href="<?= htmlspecialchars('news.php') ?>">Все новости &rarr;</a>
                 </div>
 
-                <div class="card">
+                <?php if (!empty($latestNews)): ?>
+                    <div class="grid-3">
+                        <?php foreach ($latestNews as $item): ?>
+                            <article class="card"
+                                style="display: flex; flex-direction: column; justify-content: space-between;">
+                                <div>
+                                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px;">
+                                        <?= htmlspecialchars(formatDate($item['published_at'])) ?>
+                                    </div>
+                                    <h3 style="font-size: 1.05rem; margin-bottom: 8px;">
+                                        <a>
+                                            <?= htmlspecialchars($item['title']) ?>
+                                        </a>
+                                    </h3>
+                                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
+                                        <?= htmlspecialchars($item['summary'] ?? '') ?>
+                                    </p>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="card">
                         <p style="color: var(--text-muted);">
                             Новостная лента программы лояльности еще наполняется.
                         </p>
-                </div>
+                    </div>
+                <?php endif; ?>
             </section>
         </div>
     </main>
