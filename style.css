@@ -206,6 +206,27 @@ a:hover {
     gap: 20px;
 }
 
+/* Оформление таблиц */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.data-table th,
+.data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    font-size: 0.92rem;
+}
+
+.data-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
 /* footer */
 .site-footer {
     background: #1e293b;
