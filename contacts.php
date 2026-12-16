@@ -1,3 +1,12 @@
+<?php
+$formData = [
+    'sender_name'  => '',
+    'sender_email' => '',
+    'subject'      => '',
+    'message_text' => '',
+];
+?>
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -26,8 +35,8 @@
                 </p>
             </section>
 
-            <section class="grid-2" style="align-items: start;">
-                <div class="card">
+            <section style="align-items: start;">
+                <div class="card"; style="margin-bottom: 14px;">
                     <h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">
                         Контактная информация
                     </h2>
@@ -64,7 +73,65 @@
                     </div>
                 </div>
 
-        </div>
+                <div class="card">
+                    <h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">
+                        Форма обратной связи
+                    </h2>
+
+                    <form method="post" action="<?= htmlspecialchars('contacts.php') ?>" novalidate>
+                        <div class="form-group">
+                            <label for="sender_name" class="form-label">Ваше ФИО <span
+                                    style="color: var(--danger);">*</span></label>
+                            <input type="text" id="sender_name" name="sender_name" class="form-control"
+                                value="<?= htmlspecialchars($formData['sender_name']) ?>"
+                                placeholder="Например: Смирнов Алексей Петрович" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sender_email" class="form-label">Электронная почта <span
+                                    style="color: var(--danger);">*</span></label>
+                            <input type="email" id="sender_email" name="sender_email" class="form-control"
+                                value="<?= htmlspecialchars($formData['sender_email']) ?>" placeholder="student@muiv.ru" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject" class="form-label">Тема обращения <span
+                                    style="color: var(--danger);">*</span></label>
+                            <select id="subject" name="subject" class="form-control" required>
+                                <option value="">— Выберите тему —</option>
+                                <?php
+                                $subjects = [
+                                    'Начисление баллов за мероприятие',
+                                    'Подтверждение статуса заявки',
+                                    'Обмен баллов и выдача поощрений',
+                                    'Технический вопрос по работе личного кабинета',
+                                    'Предложение по развитию программы лояльности',
+                                ];
+                                foreach ($subjects as $subj):
+                                    ?>
+                                    <option value="<?= htmlspecialchars($subj) ?>" <?= $formData['subject'] === $subj ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($subj) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="message_text" class="form-label">Текст сообщения <span
+                                    style="color: var(--danger);">*</span></label>
+                            <textarea id="message_text" name="message_text" rows="5" class="form-control"
+                                placeholder="Опишите ваш вопрос или ситуацию..."
+                                required><?= htmlspecialchars($formData['message_text']) ?></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Отправить сообщение
+                        </button>
+                    </form>
+
+                </div>
+
+
     </main>
 
     <?php include 'footer.php'; ?>
