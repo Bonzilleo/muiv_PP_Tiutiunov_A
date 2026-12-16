@@ -1,0 +1,269 @@
+:root {
+    --primary: #c21631;
+    --primary-dark: #9a0105;
+    --accent: #1f87e9;
+    --bg-body: #f4f6f9;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --radius: 8px;
+    --shadow: 0 2px 8px #0505050f;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI";
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* header */
+.site-header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-top {
+    padding: 14px 0;
+}
+
+.header-top-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.uni-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.uni-logo:hover {
+    text-decoration: none;
+}
+
+.uni-badge {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    letter-spacing: 0.5px;
+}
+
+.uni-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.uni-text strong {
+    font-size: 1.1rem;
+    color: var(--primary-dark);
+}
+
+.uni-text small {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.header-user-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.role-tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+/* Меню навигации */
+.main-nav {
+    background: var(--primary);
+}
+
+.nav-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.nav-link {
+    display: block;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 11px 13px;
+    transition: background-color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background-color: var(--primary-dark);
+    text-decoration: none;
+}
+
+/* Отступы от header и footer для основого контента страницы */
+.main-content {
+    flex: 1;
+    padding: 28px 0 40px;
+}
+
+/* Кнопки */
+.btn {
+    display: inline-block;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.btn:hover {
+    text-decoration: none;
+    opacity: 0.92;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-outline {
+    background: #fff;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-warning {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Карточки для отображения контента сайта*/
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+}
+
+/* Сетка - 3 столбца в ряд */
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* footer */
+.site-footer {
+    background: #1e293b;
+    color: #e2e8f0;
+    margin-top: auto;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 24px;
+    padding: 32px 16px;
+}
+
+.footer-col h4 {
+    color: #fff;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.footer-muted {
+    color: #94a3b8;
+    font-size: 0.88rem;
+    margin-top: 8px;
+}
+
+.footer-links {
+    list-style: none;
+}
+
+.footer-links li {
+    margin-bottom: 7px;
+    font-size: 0.9rem;
+}
+
+.footer-links a {
+    color: #cbd5e1;
+}
+
+.footer-links a:hover {
+    color: #fff;
+}
+
+.footer-bottom {
+    background: #0f172a;
+    padding: 14px 0;
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.footer-bottom-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.footer-author strong {
+    color: #fff;
+}

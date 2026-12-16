@@ -27,9 +27,9 @@ $mainMenu = [
 <header class="site-header">
     <div class="header-top">
         <div class="container header-top-inner">
-            <a href="index.php" class="brand-logo">
-                <span class="brand-badge">МУИВ</span>
-                <span class="brand-text">
+            <a href="index.php" class="uni-logo">
+                <span class="uni-badge">МУИВ</span>
+                <span class="uni-text">
                     <strong>Программа лояльности</strong>
                     <small>Личный кабинет участника</small>
                 </span>
@@ -38,10 +38,6 @@ $mainMenu = [
             <div class="header-user-actions">
                 <a href="login.php" class="btn btn-sm btn-outline">Вход</a>
                 <a href="register.php" class="btn btn-sm btn-primary">Стать участником</a>
-
-                <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Открыть меню">
-                    ☰
-                </button>
             </div>
         </div>
     </div>
