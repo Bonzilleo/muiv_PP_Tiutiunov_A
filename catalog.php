@@ -1,6 +1,29 @@
+<?php
+
+require_once 'db.php';
+
+$rewards = [];
+
+try {
+    $sql = "SELECT r.reward_id, r.title, r.reward_type, r.description,
+                   r.cost_points, r.stock_qty, r.image_path,
+                   l.level_name, l.badge_color
+            FROM rewards r
+            JOIN loyalty_levels l ON r.min_level_id = l.level_id
+            WHERE r.is_available = 1";
+    $params = [];
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $rewards = $stmt->fetchAll();
+} catch (PDOException $e) {
+    $rewards = [];
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="ru">
-
 
 <head>
     <meta charset="UTF-8">
@@ -34,8 +57,8 @@
 
                     <div style="flex: 1; min-width: 180px;">
                         <label for="max_points" class="form-label">Максимум баллов</label>
-                        <input type="number" name="max_points" id="max_points" class="form-control"
-                            value=" " placeholder="Например: 500">
+                        <input type="number" name="max_points" id="max_points" class="form-control" value=" "
+                            placeholder="Например: 500">
                     </div>
 
                     <div style="flex: 1; min-width: 190px;">
@@ -52,14 +75,54 @@
 
             </section>
 
-            <section class="grid-3">
-                <article class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-                    <p style="color: var(--text-muted); max-width: 840px; margin-bottom: 18px;">
-                        Карточка награды
-                    </p>
-                </article>
+            <?php if (!empty($rewards)): ?>
+                <section class="grid-3">
+                    <?php foreach ($rewards as $reward): ?>
+                        <article class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+                                    <span class="role-tag"><?= htmlspecialchars($reward['reward_type']) ?></span>
+                                    <span
+                                        style="font-size: 0.78rem; font-weight: 600; color: #fff; background: <?= htmlspecialchars($reward['badge_color']) ?>; padding: 2px 8px; border-radius: 12px;">
+                                        <?= htmlspecialchars($reward['level_name']) ?>
+                                    </span>
+                                </div>
 
-            </section>
+                                <h2 style="font-size: 1.12rem; margin-bottom: 8px;">
+                                    <a href=" " style="color: var(--primary-dark);">
+                                        <?= htmlspecialchars($reward['title']) ?>
+                                    </a>
+                                </h2>
+
+                                <?php if (!empty($reward['description'])): ?>
+                                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+                                        <?= htmlspecialchars($reward['description']) ?>
+                                    </p>
+                                <?php endif; ?>
+                            </div>
+
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; gap: 8px;">
+                                    <strong style="color: var(--accent); font-size: 1.1rem;">
+                                        <?= (int) $reward['cost_points'] ?> баллов
+                                    </strong>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a href=" " class="btn btn-sm btn-outline">
+                                            Подробнее
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </section>
+            <?php else: ?>
+                <section class="card">
+                    <p style="color: var(--text-muted);">
+                        По заданным условиям награды не найдены.
+                    </p>
+                </section>
+            <?php endif; ?>
 
         </div>
     </main>
