@@ -3,8 +3,19 @@
 require_once 'db.php';
 
 $rewards = [];
+$rewardTypes = [];
+
+$selectedType = trim($_GET['type'] ?? '');
 
 try {
+    // Получаем из БД уникальные названия категорий наград из таблицы наград
+    $rewardTypes = $pdo->query(
+        "SELECT DISTINCT reward_type
+         FROM rewards
+         WHERE is_available = 1
+         ORDER BY reward_type ASC"
+    )->fetchAll(PDO::FETCH_COLUMN);
+
     $sql = "SELECT r.reward_id, r.title, r.reward_type, r.description,
                    r.cost_points, r.stock_qty, r.image_path,
                    l.level_name, l.badge_color
@@ -13,10 +24,16 @@ try {
             WHERE r.is_available = 1";
     $params = [];
 
+    if ($selectedType !== '') {
+        $sql .= " AND r.reward_type = :reward_type";
+        $params[':reward_type'] = $selectedType;
+    }
+
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $rewards = $stmt->fetchAll();
 } catch (PDOException $e) {
+    $rewardTypes = [];
     $rewards = [];
 }
 
@@ -47,11 +64,16 @@ try {
                     Обменивайте накопленные бонусные баллы на награды от университета МУИВ.
                 </p>
 
-                <form method="get" action=" " style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+                <form method="get" action="<?= htmlspecialchars('catalog.php') ?>" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
                     <div style="flex: 1; min-width: 200px;">
                         <label for="type" class="form-label">Категория награды</label>
                         <select name="type" id="type" class="form-control">
-
+                            <option value="">Все категории</option>
+                            <?php foreach ($rewardTypes as $type): ?>
+                                <option value="<?= htmlspecialchars($type) ?>" <?= $selectedType === $type ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($type) ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
