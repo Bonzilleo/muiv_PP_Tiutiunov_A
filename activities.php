@@ -2,7 +2,10 @@
 require_once 'db.php';
 
 $selectedCategory = isset($_GET['category']) ? (int)$_GET['category'] : 0;
+$sortBy = $_GET['sort'] ?? 'earliest_deadline';
+$minPoints = isset($_GET['min_points']) && $_GET['min_points'] !== '' ? (int)$_GET['min_points'] : 0;
 
+$categories = [];
 $activities = [];
 
 try {
@@ -14,7 +17,7 @@ try {
     )->fetchAll();
 
     $sql = "SELECT a.activity_id, a.title, a.description, a.points_reward,
-                   a.event_date, a.deadline_date, a.organizer_unit,
+                   a.event_date, a.deadline_date, a.organizer_unit, a.created_at,
                    c.category_name, c.short_code
             FROM activities a
             JOIN activity_categories c ON a.category_id = c.category_id
@@ -25,12 +28,31 @@ try {
         $sql .= " AND a.category_id = :category_id";
         $params[':category_id'] = $selectedCategory;
     }
+
+    if ($minPoints > 0) {
+        $sql .= " AND a.points_reward >= :min_points";
+        $params[':min_points'] = $minPoints;
+    }
+
+    switch ($sortBy) {
+        case 'earliest_deadline':
+            $sql .= " ORDER BY a.event_date DESC, a.deadline_date DESC";
+            break;
+        case 'newest':
+            $sql .= " ORDER BY a.created_at DESC";
+            break;
+        case 'cost_desc':
+        default:
+            $sql .= " ORDER BY a.points_reward DESC";
+            break;
+    }
     
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $activities = $stmt->fetchAll();
 
 } catch (PDOException $e) {
+    $categories = [];
     $activities = [];
 }
 
@@ -78,14 +100,26 @@ try {
                         </select>
                     </div>
 
-                    <div style="flex: 2; min-width: 240px;">
-                        <label for="q" class="form-label">Поиск по названию</label>
+                    <div style="flex: 1; min-width: 180px;">
+                        <label for="min_points" class="form-label">Минимум баллов</label>
+                        <input type="number" name="min_points" id="min_points" class="form-control" value="<?= $minPoints > 0 ? $minPoints : '' ?>"
+                            placeholder="Например: 100">
+                    </div>
 
+                    <div style="flex: 1; min-width: 190px;">
+                        <label for="sort" class="form-label">Сортировка</label>
+                        <select name="sort" id="sort" class="form-control">
+                            <option value="earliest_deadline" <?= $sortBy === 'earliest_deadline' ? 'selected' : '' ?>>Ближайшие мероприятия</option>
+                            <option value="newest" <?= $sortBy === 'newest' ? 'selected' : '' ?>>Новые мероприятия</option>
+                            <option value="cost_desc" <?= $sortBy === 'cost_desc' ? 'selected' : '' ?>>Наибольшие баллы за участие</option>
+                        </select>
                     </div>
 
                     <div style="display: flex; gap: 8px;">
                         <button type="submit" class="btn btn-primary">Найти</button>
-                        <a href=" " class="btn btn-outline">Сбросить</a>
+                        <?php if ($selectedCategory > 0 || $minPoints > 0): ?>
+                            <a href="<?= htmlspecialchars('activities.php') ?>" class="btn btn-outline">Сбросить</a>
+                        <?php endif; ?>
                     </div>
                 </form>
             </section>

@@ -114,6 +114,9 @@ try {
 
                     <div style="display: flex; gap: 8px;">
                         <button type="submit" class="btn btn-primary">Применить</button>
+                        <?php if ($maxPoints > 0 || $selectedType !== ''): ?>
+                            <a href="<?= htmlspecialchars('catalog.php') ?>" class="btn btn-outline">Сбросить</a>
+                        <?php endif; ?>
                     </div>
                 </form>
 
