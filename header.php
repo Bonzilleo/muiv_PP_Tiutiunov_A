@@ -13,7 +13,7 @@ $mainMenu = [
     ['title' => 'Главная', 'file' => 'index.php'],
     ['title' => 'О программе', 'file' => 'about.php'],
     ['title' => 'Уровни и статусы', 'file' => 'levels.php'],
-    ['title' => 'Как копить баллы', 'file' => 'activities.php'],
+    ['title' => 'Каталог мероприятий', 'file' => 'activities.php'],
     ['title' => 'Витрина наград', 'file' => 'catalog.php'],
     ['title' => 'Новости и акции', 'file' => 'news.php'],
     ['title' => 'Вопросы (FAQ)', 'file' => 'faq.php'],

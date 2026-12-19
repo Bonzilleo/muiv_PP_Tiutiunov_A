@@ -1,3 +1,28 @@
+<?php
+require_once 'db.php';
+
+$activities = [];
+
+try {
+    $sql = "SELECT a.activity_id, a.title, a.description, a.points_reward,
+                   a.event_date, a.deadline_date, a.organizer_unit,
+                   c.category_name, c.short_code
+            FROM activities a
+            JOIN activity_categories c ON a.category_id = c.category_id
+            WHERE a.is_active = 1";
+    $params = [];
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $activities = $stmt->fetchAll();
+
+} catch (PDOException $e) {
+    $activities = [];
+}
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -47,36 +72,49 @@
                 </form>
             </section>
 
-            <section class="grid-3">
-                <article class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
-                            <span class="role-tag">Категория мероприятия</span>
-                            <strong style="color: var(--accent); font-size: 1.05rem;">
-                            N баллов
-                            </strong>
-                        </div>
+            <?php if (!empty($activities)): ?>
+                <section class="grid-3">
+                    <?php foreach ($activities as $activity): ?>
+                        <article class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+                                    <span class="role-tag">
+                                        <?= htmlspecialchars($activity['category_name']) ?>
+                                    </span>
+                                    <strong style="color: var(--accent); font-size: 1.05rem;">
+                                        <?= (int)$activity['points_reward'] ?> баллов
+                                    </strong>
+                                </div>
 
-                        <h2 style="font-size: 1.12rem; color: var(--primary-dark); margin-bottom: 8px;">
-                            Название мероприятия
-                        </h2>
+                                <h2 style="font-size: 1.12rem; color: var(--primary-dark); margin-bottom: 8px;">
+                                    <?= htmlspecialchars($activity['title']) ?>
+                                </h2>
 
-                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
-                            Описание мероприятия
-                        </p>
-                    </div>
+                                <?php if (!empty($activity['description'])): ?>
+                                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+                                    <?= htmlspecialchars($activity['description']) ?>
+                                </p>
+                                <?php endif; ?>
+                            </div>
 
-                    <div style="border-top: 1px solid var(--border-color); padding-top: 12px; font-size: 0.86rem; color: var(--text-muted);">
-                        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-                            <span>Дата проведения: <strong> ДАТА </strong></span>
-                        </div>
-
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <span>Организатор: Университет </span>
-                        </div>
-                    </div>
-                </article>
-            </section>
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 12px; font-size: 0.86rem; color: var(--text-muted);">
+                                <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                    <span>Дата проведения: <strong><?= htmlspecialchars(formatDate($activity['event_date'])) ?></strong></span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                    <span>Организатор: <?= htmlspecialchars($activity['organizer_unit']) ?> </span>
+                                </div>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </section>
+            <?php else: ?>
+                <section class="card">
+                    <p style="color: var(--text-muted);">
+                        По заданным условиям мероприятия не найдены.
+                    </p>
+                </section>
+            <?php endif; ?>
 
         </div>
     </main>
