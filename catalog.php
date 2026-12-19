@@ -133,7 +133,7 @@ try {
                                 </div>
 
                                 <h2 style="font-size: 1.12rem; margin-bottom: 8px;">
-                                    <a href=" " style="color: var(--primary-dark);">
+                                    <a href="<?= htmlspecialchars('reward_detail.php?id=' . (int)$reward['reward_id']) ?>" style="color: var(--primary-dark);">
                                         <?= htmlspecialchars($reward['title']) ?>
                                     </a>
                                 </h2>
@@ -151,7 +151,7 @@ try {
                                         <?= (int) $reward['cost_points'] ?> баллов
                                     </strong>
                                     <div style="display: flex; gap: 6px;">
-                                        <a href=" " class="btn btn-sm btn-outline">
+                                        <a href="<?= htmlspecialchars('reward_detail.php?id=' . (int)$reward['reward_id']) ?>" class="btn btn-sm btn-outline">
                                             Подробнее
                                         </a>
                                     </div>
