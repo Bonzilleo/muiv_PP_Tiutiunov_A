@@ -1,9 +1,18 @@
 <?php
 require_once 'db.php';
 
+$selectedCategory = isset($_GET['category']) ? (int)$_GET['category'] : 0;
+
 $activities = [];
 
 try {
+    $categories = $pdo->query(
+        "SELECT category_id, category_name, short_code
+         FROM activity_categories
+         WHERE is_active = 1
+         ORDER BY category_name ASC"
+    )->fetchAll();
+
     $sql = "SELECT a.activity_id, a.title, a.description, a.points_reward,
                    a.event_date, a.deadline_date, a.organizer_unit,
                    c.category_name, c.short_code
@@ -12,6 +21,11 @@ try {
             WHERE a.is_active = 1";
     $params = [];
 
+    if ($selectedCategory > 0) {
+        $sql .= " AND a.category_id = :category_id";
+        $params[':category_id'] = $selectedCategory;
+    }
+    
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $activities = $stmt->fetchAll();
@@ -51,12 +65,16 @@ try {
                     и подайте заявку с подтверждающим документом в личном кабинете для зачисления бонусных баллов.
                 </p>
 
-                <form method="get" action=" " style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+                <form method="get" action="<?= htmlspecialchars('activities.php') ?>" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
                     <div style="flex: 1; min-width: 220px;">
                         <label for="category" class="form-label">Направление активности</label>
                         <select name="category" id="category" class="form-control">
                             <option value="0">Все направления</option>
-
+                            <?php foreach ($categories as $category): ?>
+                                <option value="<?= (int)$category['category_id'] ?>" <?= $selectedCategory === (int)$category['category_id'] ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($category['category_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
