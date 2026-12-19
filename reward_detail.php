@@ -46,42 +46,39 @@ if ($rewardId > 0) {
         <div class="container">
 
             <?php if ($reward): ?>
+                <?php $costPoints = (int) $reward['cost_points']; ?>
 
                 <section class="card" style="margin-bottom: 24px;">
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span class="role-tag">
-                                Категория
+                                <?= htmlspecialchars($reward['reward_type']) ?>
                             </span>
                             <span
-                                style="font-size: 0.82rem; font-weight: 600; padding: 3px 10px; border-radius: var(--radius);">
-                                Минимальный статус:
-
+                                style="font-size: 0.82rem; font-weight: 600; color: #fff; background: <?= htmlspecialchars($reward['badge_color']) ?>; padding: 3px 10px; border-radius: var(--radius);">
+                                Минимальный статус: <?= htmlspecialchars($reward['level_name']) ?>
                             </span>
                         </div>
                     </div>
 
                     <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 16px;">
-                        Название награды
+                        <?= htmlspecialchars($reward['title']) ?>
                     </h1>
 
                     <div style="align-items: start;">
                         <div>
-                            <div
-                                style="border-radius: var(--radius); padding: 48px 20px; text-align: center; color: var(--text-muted); margin-bottom: 16px;">
-                                <strong
-                                    style="display: block; font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 4px;">
-                                    Ссылка на фото
-                                </strong>
-                            </div>
+                            <?php if (!empty($reward['image_path'])): ?>
+                                <img src="<?= htmlspecialchars($reward['image_path']) ?>"
+                                    alt="<?= htmlspecialchars($reward['title']) ?>"
+                                    style="width: 100%; max-height: 340px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border-color); margin-bottom: 16px;">
+                            <?php endif; ?>
 
                             <h2 style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 8px;">
                                 Описание
                             </h2>
 
                             <p style="font-size: 0.96rem; color: var(--text-main); line-height: 1.65; margin-bottom: 14px;">
-                                Описание награды
+                                <?= htmlspecialchars($reward['description']) ?>
                             </p>
 
                             <h2 style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 8px;">
@@ -89,18 +86,20 @@ if ($rewardId > 0) {
                             </h2>
 
                             <p style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 14px;">
-                                N баллов
+                                <?= $costPoints ?> баллов
                             </p>
 
                             <p style="margin-bottom: 6px;">
-                                В наличии: <strong> WIP </strong>
+                                В наличии доступно: <strong><?= (int) $reward['stock_qty'] ?> шт.</strong>
                             </p>
                         </div>
                     </div>
                 </section>
+                <div>
+                    <a href="<?= htmlspecialchars('catalog.php') ?>" class="btn btn-outline">&larr; Вернуться на витрину наград</a>
+                </div>
 
             <?php else: ?>
-
                 <section class="card">
                     <h1 style="font-size: 1.5rem; color: var(--primary-dark); margin-bottom: 10px;">
                         Награда не найдена
@@ -110,7 +109,6 @@ if ($rewardId > 0) {
                     </p>
                     <a href="<?= htmlspecialchars('catalog.php') ?>" class="btn btn-primary">Перейти в каталог наград</a>
                 </section>
-
             <?php endif; ?>
 
         </div>
