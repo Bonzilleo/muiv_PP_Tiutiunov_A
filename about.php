@@ -56,7 +56,7 @@
                 </h2>
                 <div class="grid-3">
                     <div
-                        style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid var(--border-color);">
+                        style="padding: 12px; background: #f8fafc; border-radius: var(--radius); border: 1px solid var(--border-color);">
                         <strong style="color: var(--primary); display: block; margin-bottom: 6px;">Шаг 1. Участие в
                             событии</strong>
                         <span style="font-size: 0.92rem; color: var(--text-muted);">
@@ -65,7 +65,7 @@
                     </div>
 
                     <div
-                        style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid var(--border-color);">
+                        style="padding: 12px; background: #f8fafc; border-radius: var(--radius); border: 1px solid var(--border-color);">
                         <strong style="color: var(--primary); display: block; margin-bottom: 6px;">Шаг 2. Загрузка
                             подтверждения</strong>
                         <span style="font-size: 0.92rem; color: var(--text-muted);">
@@ -74,7 +74,7 @@
                     </div>
 
                     <div
-                        style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid var(--border-color);">
+                        style="padding: 12px; background: #f8fafc; border-radius: var(--radius); border: 1px solid var(--border-color);">
                         <strong style="color: var(--primary); display: block; margin-bottom: 6px;">Шаг 3. Проверка и
                             зачисление</strong>
                         <span style="font-size: 0.92rem; color: var(--text-muted);">

@@ -127,7 +127,7 @@ try {
                                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
                                     <span class="role-tag"><?= htmlspecialchars($reward['reward_type']) ?></span>
                                     <span
-                                        style="font-size: 0.78rem; font-weight: 600; color: #fff; background: <?= htmlspecialchars($reward['badge_color']) ?>; padding: 2px 8px; border-radius: 12px;">
+                                        style="font-size: 0.78rem; font-weight: 600; color: #fff; background: <?= htmlspecialchars($reward['badge_color']) ?>; padding: 2px 8px; border-radius: var(--radius);">
                                         <?= htmlspecialchars($reward['level_name']) ?>
                                     </span>
                                 </div>

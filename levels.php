@@ -64,7 +64,7 @@ try {
                             </div>
 
                             <div
-                                style="font-size: 0.95rem; margin-bottom: 12px; padding: 8px 12px; background: #f8fafc; border-radius: 6px;">
+                                style="font-size: 0.95rem; margin-bottom: 12px; padding: 8px 12px; background: #f8fafc; border-radius: var(--radius);">
                                 Как получить: <strong>накопить 
                                     <?= (int) $level['min_points'] ?> баллов
                                 </strong>
