@@ -6,6 +6,7 @@ $rewards = [];
 $rewardTypes = [];
 
 $selectedType = trim($_GET['type'] ?? '');
+$sortBy = $_GET['sort'] ?? 'cost_asc';
 
 try {
     // Получаем из БД уникальные названия категорий наград из таблицы наград
@@ -27,6 +28,19 @@ try {
     if ($selectedType !== '') {
         $sql .= " AND r.reward_type = :reward_type";
         $params[':reward_type'] = $selectedType;
+    }
+
+    switch ($sortBy) {
+        case 'cost_desc':
+            $sql .= " ORDER BY r.cost_points DESC, r.reward_id DESC";
+            break;
+        case 'newest':
+            $sql .= " ORDER BY r.created_at DESC";
+            break;
+        case 'cost_asc':
+        default:
+            $sql .= " ORDER BY r.cost_points ASC, r.reward_id DESC";
+            break;
     }
 
     $stmt = $pdo->prepare($sql);
@@ -86,7 +100,9 @@ try {
                     <div style="flex: 1; min-width: 190px;">
                         <label for="sort" class="form-label">Сортировка</label>
                         <select name="sort" id="sort" class="form-control">
-
+                            <option value="cost_asc" <?= $sortBy === 'cost_asc' ? 'selected' : '' ?>>Сначала дешевые</option>
+                            <option value="cost_desc" <?= $sortBy === 'cost_desc' ? 'selected' : '' ?>>Сначала дорогие</option>
+                            <option value="newest" <?= $sortBy === 'newest' ? 'selected' : '' ?>>Новые награды</option>
                         </select>
                     </div>
 
