@@ -7,6 +7,7 @@ $rewardTypes = [];
 
 $selectedType = trim($_GET['type'] ?? '');
 $sortBy = $_GET['sort'] ?? 'cost_asc';
+$maxPoints = isset($_GET['max_points']) && $_GET['max_points'] !== '' ? (int)$_GET['max_points'] : 0;
 
 try {
     // Получаем из БД уникальные названия категорий наград из таблицы наград
@@ -28,6 +29,11 @@ try {
     if ($selectedType !== '') {
         $sql .= " AND r.reward_type = :reward_type";
         $params[':reward_type'] = $selectedType;
+    }
+
+    if ($maxPoints > 0) {
+        $sql .= " AND r.cost_points <= :max_points";
+        $params[':max_points'] = $maxPoints;
     }
 
     switch ($sortBy) {
@@ -93,7 +99,7 @@ try {
 
                     <div style="flex: 1; min-width: 180px;">
                         <label for="max_points" class="form-label">Максимум баллов</label>
-                        <input type="number" name="max_points" id="max_points" class="form-control" value=" "
+                        <input type="number" name="max_points" id="max_points" class="form-control" value="<?= $maxPoints > 0 ? $maxPoints : '' ?>"
                             placeholder="Например: 500">
                     </div>
 
