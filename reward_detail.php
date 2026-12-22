@@ -48,7 +48,7 @@ if ($rewardId > 0) {
             <?php if ($reward): ?>
                 <?php $costPoints = (int) $reward['cost_points']; ?>
 
-                <section class="card" style="margin-bottom: 24px;">
+                <section class="card mb-3">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span class="role-tag">
@@ -73,7 +73,7 @@ if ($rewardId > 0) {
                                     style="width: 100%; max-height: 340px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border-color); margin-bottom: 16px;">
                             <?php endif; ?>
 
-                            <h2 style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 8px;">
+                            <h2 class="item-title">
                                 Описание
                             </h2>
 
@@ -81,7 +81,7 @@ if ($rewardId > 0) {
                                 <?= htmlspecialchars($reward['description']) ?>
                             </p>
 
-                            <h2 style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 8px;">
+                            <h2 class="item-title">
                                 Стоимость
                             </h2>
 

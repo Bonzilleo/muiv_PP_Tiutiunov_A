@@ -15,7 +15,7 @@
 
     <main class="main-content">
         <div class="container">
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 12px;">
                     О программе лояльности МУИВ
                 </h1>
@@ -29,7 +29,7 @@
                 </p>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <h2 style="font-size: 1.2rem; color: var(--primary); margin-bottom: 10px;">
                     Кто может стать участником
                 </h2>
@@ -40,7 +40,7 @@
                 </ul>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <h2 style="font-size: 1.2rem; color: var(--primary); margin-bottom: 10px;">
                     Основные цели программы
                 </h2>
@@ -50,8 +50,8 @@
                 </ul>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
-                <h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">
+            <section class="card mb-3">
+                <h2 class="card-title">
                     Правила начисления и использования баллов
                 </h2>
                 <div class="grid-3">

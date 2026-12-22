@@ -73,10 +73,10 @@ try {
     <main class="main-content">
         <div class="container">
             <section class="card" style="margin-bottom: 24px; border-left: 5px solid var(--primary);">
-                <h1 style="font-size: 1.75rem; color: var(--text-main); margin-bottom: 10px;">
+                <h1 class="page-title">
                     Программа лояльности для студентов и слушателей МУИВ
                 </h1>
-                <p style="font-size: 1.05rem; color: var(--text-main); max-width: 820px; margin-bottom: 18px;">
+                <p class="main-text">
                     Участвуйте в мероприятиях
                     Московского университета имени С.Ю. Витте, накапливайте бонусные баллы в личном кабинете
                     и обменивайте их на награды из каталога.
@@ -87,7 +87,7 @@ try {
                 </div>
             </section>
 
-            <section class="grid-3" style="margin-bottom: 28px;">
+            <section class="grid-3 mb-4">
                 <div class="card">
                     <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 4px;">Активных участников
                     </div>
@@ -131,7 +131,7 @@ try {
             <section style="margin-bottom: 28px;">
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-                    <h2 style="font-size: 1.35rem; color: var(--primary-dark);">Как работает программа лояльности</h2>
+                    <h2 class="section-title">Как работает программа лояльности</h2>
                     <a href="levels.php">Подробнее об уровнях &rarr;</a>
                 </div>
                 <div class="grid-3">
@@ -166,14 +166,14 @@ try {
             <section style="margin-bottom: 28px;">
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-                    <h2 style="font-size: 1.35rem; color: var(--primary-dark);">Популярные поощрения</h2>
+                    <h2 class="section-title">Популярные поощрения</h2>
                     <a href="catalog.php">Открыть всю витрину &rarr;</a>
                 </div>
 
                 <?php if (!empty($featuredRewards)): ?>
                     <div class="grid-3">
                         <?php foreach ($featuredRewards as $reward): ?>
-                            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                            <div class="card card-flex">
                                 <div>
                                     <span class="role-tag"
                                         style="margin-bottom: 8px; color: var(--text-main);"><?= htmlspecialchars($reward['reward_type']) ?></span>
@@ -189,7 +189,7 @@ try {
                                 </div>
                                 <div
                                     style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px;">
-                                    <strong style="color: var(--accent); font-size: 1.05rem;">
+                                    <strong class="accent-text-bold">
                                         <?= (int) $reward['cost_points'] ?> баллов
                                     </strong>
                                 </div>
@@ -209,7 +209,7 @@ try {
             <section>
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-                    <h2 style="font-size: 1.35rem; color: var(--primary-dark);">Последние новости и акции</h2>
+                    <h2 class="section-title">Последние новости и акции</h2>
                     <a href="<?= htmlspecialchars('news.php') ?>">Все новости &rarr;</a>
                 </div>
 

@@ -35,8 +35,8 @@ try {
     <main class="main-content">
         <div class="container">
 
-            <section class="card" style="margin-bottom: 24px;">
-                <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 10px;">
+            <section class="card mb-3">
+                <h1 class="page-title">
                     Уровни и привилегии программы лояльности
                 </h1>
                 <p style="color: var(--text-muted); max-width: 840px;">
@@ -48,7 +48,7 @@ try {
             </section>
 
             <?php if (!empty($levels)): ?>
-                <section class="grid-3" style="margin-bottom: 28px;">
+                <section class="grid-3 mb-4">
                     <?php foreach ($levels as $level): ?>
                         <div class="card" style="border-top: 4px solid <?= htmlspecialchars($level['badge_color']) ?>;">
                             <div
@@ -77,8 +77,8 @@ try {
                     <?php endforeach; ?>
                 </section>
 
-                <section class="card" style="margin-bottom: 24px;">
-                    <h2 style="font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 14px;">
+                <section class="card mb-3">
+                    <h2 class="card-title">
                         Сравнительная таблица статусов
                     </h2>
                     <div class="table-responsive">
@@ -115,7 +115,7 @@ try {
                     </div>
                 </section>
             <?php else: ?>
-                <section class="card" style="margin-bottom: 24px;">
+                <section class="card mb-3">
                     <p style="color: var(--text-muted);">
                         Информация об уровнях лояльности ещё наполняется.
                     </p>

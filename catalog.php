@@ -76,11 +76,11 @@ try {
 
     <main class="main-content">
         <div class="container">
-            <section class="card" style="margin-bottom: 24px;">
-                <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 10px;">
+            <section class="card mb-3">
+                <h1 class="page-title">
                     Витрина наград МУИВ
                 </h1>
-                <p style="color: var(--text-muted); max-width: 840px; margin-bottom: 18px;">
+                <p class="muted-text mb-2">
                     Обменивайте накопленные бонусные баллы на награды от университета МУИВ.
                 </p>
 
@@ -150,7 +150,7 @@ try {
 
                             <div>
                                 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; gap: 8px;">
-                                    <strong style="color: var(--accent); font-size: 1.1rem;">
+                                    <strong class="accent-text-bold">
                                         <?= (int) $reward['cost_points'] ?> баллов
                                     </strong>
                                     <div style="display: flex; gap: 6px;">

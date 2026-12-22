@@ -16,8 +16,8 @@
 
     <main class="main-content">
         <div class="container">
-            <section class="card" style="margin-bottom: 24px;">
-                <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 10px;">
+            <section class="card mb-3">
+                <h1 class="page-title">
                     Часто задаваемые вопросы (FAQ)
                 </h1>
                 <p style="color: var(--text-muted); max-width: 820px; margin-bottom: 12px;">
@@ -26,7 +26,7 @@
                 </p>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <details>
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">Кто может зарегистрироваться в программе
                             лояльности МУИВ?</strong>
@@ -38,7 +38,7 @@
                 </details>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <details>
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">Нужно ли указывать номер студенческого билета при регистрации?</strong>
                     </summary>
@@ -48,7 +48,7 @@
                 </details>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <details>
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">За какие мероприятия и достижения начисляются бонусные баллы?</strong>
                     </summary>
@@ -58,7 +58,7 @@
                 </details>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <details>
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">Как подать заявку на начисление баллов и какие файлы прикреплять?</strong>
                     </summary>
@@ -68,7 +68,7 @@
                 </details>
             </section>
 
-            <section class="card" style="margin-bottom: 24px;">
+            <section class="card mb-3">
                 <details>
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">Сколько времени занимает проверка заявки менеджером?'</strong>
                     </summary>

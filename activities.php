@@ -78,11 +78,11 @@ try {
     <main class="main-content">
         <div class="container">
 
-            <section class="card" style="margin-bottom: 24px;">
-                <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 10px;">
+            <section class="card mb-3">
+                <h1 class="page-title">
                     Каталог мероприятий и активностей МУИВ
                 </h1>
-                <p style="color: var(--text-muted); max-width: 840px; margin-bottom: 18px;">
+                <p class="muted-text mb-2">
                     Выберите направление деятельности, примите участие в мероприятии или активности
                     и подайте заявку с подтверждающим документом в личном кабинете для зачисления бонусных баллов.
                 </p>
@@ -133,7 +133,7 @@ try {
                                     <span class="role-tag">
                                         <?= htmlspecialchars($activity['category_name']) ?>
                                     </span>
-                                    <strong style="color: var(--accent); font-size: 1.05rem;">
+                                    <strong class="accent-text-bold">
                                         <?= (int)$activity['points_reward'] ?> баллов
                                     </strong>
                                 </div>

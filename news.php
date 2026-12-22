@@ -17,11 +17,11 @@
     <main class="main-content">
         <div class="container">
 
-            <section class="card" style="margin-bottom: 24px;">
-                <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 10px;">
+            <section class="card mb-3">
+                <h1 class="page-title">
                     Новости и специальные предложения программы лояльности
                 </h1>
-                <p style="color: var(--text-muted); max-width: 840px; margin-bottom: 18px;">
+                <p class="muted-text mb-2">
                     Следите за обновлениями по мероприятиям университета и пополнением витрины наград университета.
                 </p>
 

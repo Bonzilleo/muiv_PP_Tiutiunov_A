@@ -25,8 +25,8 @@ $formData = [
 
     <main class="main-content">
         <div class="container">
-            <section class="card" style="margin-bottom: 24px;">
-                <h1 style="font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 10px;">
+            <section class="card mb-3">
+                <h1 class="page-title">
                     Контакты и служба поддержки программы лояльности
                 </h1>
                 <p style="color: var(--text-muted); max-width: 840px;">
@@ -37,7 +37,7 @@ $formData = [
 
             <section style="align-items: start;">
                 <div class="card"; style="margin-bottom: 14px;">
-                    <h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">
+                    <h2 class="card-title">
                         Контактная информация
                     </h2>
 
@@ -74,7 +74,7 @@ $formData = [
                 </div>
 
                 <div class="card">
-                    <h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">
+                    <h2 class="card-title">
                         Форма обратной связи
                     </h2>
 
