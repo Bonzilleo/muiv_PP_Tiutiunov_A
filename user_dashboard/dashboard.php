@@ -1,3 +1,59 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/../functions.php';
+require_once __DIR__ . '/../auth.php';
+
+$userId = (int) $_SESSION['user']['user_id'];
+
+// Получаем данные счёта и текущего уровня пользователя
+$walletStmt = $pdo->prepare(
+    "SELECT w.wallet_id, w.account_number, w.current_balance, w.total_earned, w.total_spent, w.updated_at,
+            l.level_id, l.level_name, l.min_points, l.accrual_multiplier, l.badge_color, l.privileges_text
+     FROM user_wallets w
+     JOIN loyalty_levels l ON w.level_id = l.level_id
+     WHERE w.user_id = :user_id
+     LIMIT 1"
+);
+
+$walletStmt->execute([':user_id' => $userId]);
+$wallet = $walletStmt->fetch();
+
+// Если счёта нет, создаём базовый счет для корректной работы личного кабинета
+if (!$wallet) {
+    $baseLevelId = (int) $pdo->query("SELECT level_id FROM loyalty_levels ORDER BY min_points ASC LIMIT 1")->fetchColumn();
+    $accNum = sprintf('MUIV-%s-%04d', date('Y'), $userId);
+    $ins = $pdo->prepare(
+        "INSERT INTO user_wallets (user_id, level_id, account_number, current_balance, total_earned, total_spent)
+         VALUES (:uid, :lid, :acc, 0, 0, 0)"
+    );
+    $ins->execute([':uid' => $userId, ':lid' => $baseLevelId, ':acc' => $accNum]);
+    $walletStmt->execute([':user_id' => $userId]);
+    $wallet = $walletStmt->fetch();
+}
+
+// Определяем следующий уровень и остаток баллов до перехода
+$nextLevelStmt = $pdo->prepare(
+    "SELECT level_name, min_points
+     FROM loyalty_levels
+     WHERE min_points > :current_min
+     ORDER BY min_points ASC
+     LIMIT 1"
+);
+$nextLevelStmt->execute([':current_min' => (int) $wallet['min_points']]);
+$nextLevel = $nextLevelStmt->fetch();
+
+$pointsToNext = 0;
+if ($nextLevel) {
+    $pointsToNext = max(0, (int) $nextLevel['min_points'] - (int) $wallet['total_earned']);
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -21,9 +77,32 @@
                 <div class="section-header" style="margin-bottom: 0;">
                     <div>
                         <div class="muted-text mb-1">
-                            Бонусный счёт № <strong>
-                                
-                            </strong>
+                            Бонусный счёт № <strong><?= htmlspecialchars($wallet['account_number']) ?></strong>
+                        </div>
+                        <h1 class="page-title">
+                            <?= htmlspecialchars($_SESSION['user']['full_name']) ?>
+                        </h1>
+                        <p class="text-muted-block">
+                            <?= htmlspecialchars($_SESSION['user']['faculty'] ?: 'Московский университет им. С.Ю. Витте') ?>
+                            <?php if (!empty($_SESSION['user']['study_group'])): ?>
+                                &bull; Группа: <strong>
+                                    <?= htmlspecialchars($_SESSION['user']['study_group']) ?>
+                                </strong>
+                            <?php endif; ?>
+                        </p>
+                    </div>
+
+                    <div>
+                        <span
+                            style="display: inline-block; background: <?= htmlspecialchars($wallet['badge_color']) ?>; color: #fff; font-weight: 600; font-size: 0.9rem; padding: 5px 12px; border-radius: 20px;"
+                            class="mb-1">
+                            Статус:
+                            <?= htmlspecialchars($wallet['level_name']) ?> (&times;
+                            <?= number_format((float) $wallet['accrual_multiplier'], 2, '.', '') ?>)
+                        </span>
+                        <div class="text-sm-muted">
+                            Обновлено:
+                            <?= htmlspecialchars(formatDate($wallet['updated_at'], true)) ?>
                         </div>
                     </div>
                 </div>
@@ -33,7 +112,8 @@
                 <div class="card" style="border-left: 4px solid var(--primary);">
                     <div class="muted-text">Доступный баланс</div>
                     <div class="page-title mt-1" style="color: var(--primary);">
-
+                        <?= (int) $wallet['current_balance'] ?> <span
+                            style="font-size: 1rem; font-weight: 500;">баллов</span>
                     </div>
                     <a href=" " style="font-size: 0.88rem; font-weight: 500;">
                         Обменять на поощрения &rarr;
@@ -43,12 +123,14 @@
                 <div class="card" style="border-left: 4px solid var(--success);">
                     <div class="muted-text">Всего накоплено / Потрачено</div>
                     <div class="page-title mt-1">
-                        <span class="text-success-bold">+
-                            
-                        </span> /
-                        <span class="text-accent-bold">-
-                            
-                        </span>
+                        <div class="page-title mt-1">
+                            <span>
+                                <?= (int) $wallet['total_earned'] ?>
+                            </span> /
+                            <span>
+                                <?= (int) $wallet['total_spent'] ?>
+                            </span>
+                        </div>
                     </div>
                     <a href=" " style="font-size: 0.88rem; font-weight: 500;">
                         Полная выписка и экспорт &rarr;
@@ -72,21 +154,38 @@
             </section>
 
             <section class="card mb-3">
-                <div class="section-header">
-                    <h2 class="card-title" style="margin-bottom: 0;">Прогресс уровня лояльности</h2>
-
+                <div style="margin-bottom: 6px;">
+                    <h2 class="card-title" style="margin-bottom: 0;">Статус в программе лояльности</h2>
+                    <?php if ($nextLevel): ?>
+                        <span class="muted-text">
+                            До статуса «<strong>
+                                <?= htmlspecialchars($nextLevel['level_name']) ?>
+                            </strong>» осталось: <strong>
+                                <?= $pointsToNext ?> баллов
+                            </strong>
+                        </span>
+                    <?php else: ?>
+                        <span style="font-size: 0.9rem;">
+                            Достигнут максимальный уровень программы!
+                        </span>
+                    <?php endif; ?>
                 </div>
 
                 <p class="muted-text">
                     Ваши привилегии:
-
+                    <?= htmlspecialchars($wallet['privileges_text'] ?? 'Базовые привилегии участника программы лояльности.') ?>
                 </p>
             </section>
 
             <section class="card">
-                <div class="section-header">
+                <div>
                     <h2 class="card-title" style="margin-bottom: 0;">Последние операции по счёту</h2>
                     <a href=" " class="btn btn-sm btn-outline">Вся история</a>
+
+                    <p class="muted-text">
+                        По вашему счёту пока нет операций. Выберите мероприятие и подайте первую заявку на
+                        начисление баллов!
+                    </p>
                 </div>
 
             </section>

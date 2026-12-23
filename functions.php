@@ -1,5 +1,15 @@
 <?php
 
+define('BASE_URL', '/github_pp');
+
+// Функция перенаправляет пользователя на страницу входа, если он не авторизован
+function requireLogin(): void
+{
+    if (!isCurrentUserLoggedIn()) {
+        redirect('login.php');
+    }
+}
+
 function formatDate(?string $dateString, bool $withTime = false): string
 {
     if (empty($dateString)) {
