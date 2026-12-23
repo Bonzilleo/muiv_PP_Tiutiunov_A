@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </button>
                     </form>
 
-                    <div class="text-sm-muted mt-2" style="text-align: center;">
+                    <div class="muted-text mt-2" style="text-align: center;">
                         Ещё нет учётной записи? <a href="<?= htmlspecialchars('register.php') ?>">Зарегистрироваться</a>
                     </div>
                 </div>
