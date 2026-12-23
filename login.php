@@ -1,3 +1,57 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once 'db.php';
+require_once 'functions.php';
+require_once 'auth.php';
+
+$error = '';
+$emailInput = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $emailInput = mb_strtolower(trim($_POST['email'] ?? ''));
+    $password = $_POST['password'] ?? '';
+
+    if ($emailInput === '' || $password === '') {
+        $error = 'Введите адрес электронной почты и пароль.';
+    } else {
+        try {
+            $stmt = $pdo->prepare(
+                "SELECT u.user_id, u.role_id, u.email, u.password_hash, u.full_name,
+                        u.student_card_number, u.faculty, u.study_group, u.avatar_path, u.is_active,
+                        r.role_code, r.role_name
+                 FROM users u
+                 JOIN roles r ON u.role_id = r.role_id
+                 WHERE u.email = :email
+                 LIMIT 1"
+            );
+            $stmt->execute([':email' => $emailInput]);
+            $user = $stmt->fetch();
+
+            $isPasswordValid = $user && password_verify($password, $user['password_hash']);
+
+            if (!$user) {
+                $error = 'Неверный адрес электронной почты.';
+            } elseif (!$isPasswordValid) {
+                $error = 'Неверный пароль.';
+            } elseif ((int)$user['is_active'] !== 1) {
+                $error = 'Ваша учётная запись заблокирована. Обратитесь к администратору программы.';
+            } else {
+                loginUserSession($user);
+
+            }
+        } catch (PDOException $e) {
+            error_log('Ошибка авторизации: ' . $e->getMessage());
+            $error = 'Техническая ошибка при проверке учётных данных.';
+        }
+    }
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -24,11 +78,17 @@
                         Авторизуйтесь для доступа к личному кабинету участника или панели управления.
                     </p>
 
-                    <form method="post" action=" " novalidate>
+                    <?php if ($error !== ''): ?>
+                        <div class="alert alert-danger">
+                            <?= htmlspecialchars($error) ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <form method="post" action="<?= htmlspecialchars('login.php') ?>" novalidate>
                         <div class="form-group">
                             <label for="email" class="form-label">Электронная почта</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                value=" " placeholder="" required>
+                            <input type="email" id="email" name="email" class="form-control" value="<?= htmlspecialchars($emailInput) ?>" placeholder=""
+                                required>
                         </div>
 
                         <div class="form-group">
