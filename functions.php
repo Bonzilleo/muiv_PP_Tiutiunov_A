@@ -8,3 +8,19 @@ function formatDate(?string $dateString, bool $withTime = false): string
     $timestamp = strtotime($dateString);
     return $withTime ? date('d.m.Y H:i', $timestamp) : date('d.m.Y', $timestamp);
 }
+
+function isCurrentUserLoggedIn(): bool
+{
+    return isset($_SESSION['user']['user_id']);
+}
+
+function getCurrentUserRole(): string
+{
+    return $_SESSION['user']['role_code'] ?? 'guest';
+}
+
+function redirect(string $path): void
+{
+    header('Location: /' . ltrim($path, '/'));
+    exit;
+}
