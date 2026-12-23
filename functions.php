@@ -21,6 +21,7 @@ function getCurrentUserRole(): string
 
 function redirect(string $path): void
 {
-    header('Location: /' . ltrim($path, '/'));
+    $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+    header('Location: ' . $base . '/' . ltrim($path, '/'));
     exit;
 }

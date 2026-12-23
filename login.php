@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body>
 
-    <?php include 'header.php' ?>;
+    <?php include 'header.php'; ?>
 
     <main class="main-content">
         <div class="container">
