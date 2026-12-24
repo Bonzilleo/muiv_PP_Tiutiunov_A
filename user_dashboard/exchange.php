@@ -145,14 +145,15 @@ $rewards = $pdo->query(
                             Выберите награду из витрины. После подтверждения баллы спишутся со счёта.
                         </p>
                     </div>
-                    <div class="card" style="padding: 12px 18px; border-left: 4px solid var(--primary);">
-                        <div class="muted-text">Доступный баланс:</div>
-                        <div class="page-title" style="color: var(--primary); margin-bottom: 2px;">
+                </div>
+            </section>
+
+            <section class="card mb-3" style="padding: 12px 18px; border-left: 4px solid var(--primary);">
+                <div class="muted-text">Доступный баланс:</div>
+                <div class="page-title" style="color: var(--primary); margin-bottom: 2px;">
                             <?= (int) $wallet['current_balance'] ?> баллов
-                        </div>
-                        <div class="muted-text">Уровень: <strong><?= htmlspecialchars($wallet['level_name']) ?></strong>
-                        </div>
-                    </div>
+                </div>
+                <div class="muted-text">Уровень: <strong><?= htmlspecialchars($wallet['level_name']) ?></strong>
                 </div>
             </section>
 
