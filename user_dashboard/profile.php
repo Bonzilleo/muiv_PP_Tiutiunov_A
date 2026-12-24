@@ -1,3 +1,34 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/../functions.php';
+require_once __DIR__ . '/../auth.php';
+
+$userId = (int) $_SESSION['user']['user_id'];
+
+$stmt = $pdo->prepare(
+    "SELECT u.user_id, u.email, u.password_hash, u.full_name, u.student_card_number,
+            u.faculty, u.study_group, u.phone, u.avatar_path, u.created_at,
+            r.role_name
+     FROM users u
+     JOIN roles r ON u.role_id = r.role_id
+     WHERE u.user_id = :uid
+     LIMIT 1"
+);
+$stmt->execute([':uid' => $userId]);
+$user = $stmt->fetch();
+
+if (!$user) {
+    redirect('logout.php');
+}
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -18,17 +49,21 @@
     <main class="main-content">
         <div class="container">
 
-        <section class="card mb-3">
+            <section class="card mb-3">
                 <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+                    <?php if (!empty($user['avatar_path'])): ?>
+                        <img src="../<?= htmlspecialchars(ltrim($user['avatar_path'], '/')) ?>" alt="Фото профиля"
+                            style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid">
+                    <?php endif; ?>
 
                     <div>
                         <h1 class="page-title" style="margin-bottom: 4px;">
-                            ФИО
+                            <?= htmlspecialchars($user['full_name']) ?>
                         </h1>
                         <div class="muted-text">
-                            Роль: <span class="role-tag"> Гость </span> &bull;
-                            Email: <strong> Почта </strong> &bull;
-                            Дата регистрации: Дата
+                            Роль: <span class="role-tag"> <?= htmlspecialchars($user['role_name']) ?> </span> &bull;
+                            Email: <strong> <?= htmlspecialchars($user['email']) ?> </strong> &bull;
+                            Дата регистрации: <?= htmlspecialchars(formatDate($user['created_at'])) ?>
                         </div>
                     </div>
                 </div>
@@ -45,27 +80,27 @@
                         <tbody>
                             <tr>
                                 <th style="width: 35%;">ФИО участника</th>
-                                <td><strong>ФИО</strong></td>
+                                <td><strong><?= htmlspecialchars($user['full_name']) ?></strong></td>
                             </tr>
                             <tr>
                                 <th>Электронная почта (логин)</th>
-                                <td>Почта</td>
+                                <td><?= htmlspecialchars($user['email']) ?></td>
                             </tr>
                             <tr>
                                 <th>Номер студенческого билета / договора</th>
-                                <td>123456789</td>
+                                <td><?= htmlspecialchars($user['student_card_number'] ?: '—') ?></td>
                             </tr>
                             <tr>
                                 <th>Факультет</th>
-                                <td>Факультет</td>
+                                <td><?= htmlspecialchars($user['faculty'] ?: '—') ?></td>
                             </tr>
                             <tr>
                                 <th>Учебная группа</th>
-                                <td>1111</td>
+                                <td><?= htmlspecialchars($user['study_group'] ?: '—') ?></td>
                             </tr>
                             <tr>
                                 <th>Контактный телефон</th>
-                                <td>+8(999)999-99-99</td>
+                                <td><?= htmlspecialchars($user['phone'] ?: '—') ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -74,8 +109,7 @@
 
             <section class="card mb-3">
                 <h2 class="card-title">Фотография профиля</h2>
-
-                <form method="post" action=" " enctype="multipart/form-data" novalidate>
+                <form method="post" action="profile.php" enctype="multipart/form-data" novalidate>
                     <input type="hidden" name="action" value="update_avatar">
 
                     <div class="form-group">
@@ -93,7 +127,7 @@
             <section class="card">
                 <h2 class="card-title">Cменить пароль</h2>
 
-                <form method="post" action=" " novalidate>
+                <form method="post" action="profile.php" novalidate>
                     <input type="hidden" name="action" value="change_password">
 
                     <div class="form-group">
