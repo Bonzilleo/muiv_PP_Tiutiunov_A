@@ -28,6 +28,84 @@ if (!$wallet) {
     redirect('user_dashboard/dashboard.php');
 }
 
+// Создаем транзакцию при попытке обменять баллы на награду
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reward_id'])) {
+    $rewardId = (int)$_POST['reward_id'];
+
+    try {
+        $pdo->beginTransaction();
+
+        $lockWallet = $pdo->prepare(
+            "SELECT w.wallet_id, w.current_balance, w.total_spent, l.sort_order AS user_level_order
+             FROM user_wallets w
+             JOIN loyalty_levels l ON w.level_id = l.level_id
+             WHERE w.user_id = :uid
+             FOR UPDATE"
+        );
+        $lockWallet->execute([':uid' => $userId]);
+        $curWallet = $lockWallet->fetch();
+
+        $lockReward = $pdo->prepare(
+            "SELECT r.reward_id, r.title, r.cost_points, r.stock_qty, r.is_available,
+                    l.level_name AS min_level_name, l.sort_order AS min_level_order
+             FROM rewards r
+             JOIN loyalty_levels l ON r.min_level_id = l.level_id
+             WHERE r.reward_id = :rid
+             FOR UPDATE"
+        );
+        $lockReward->execute([':rid' => $rewardId]);
+        $reward = $lockReward->fetch();
+
+        if (!$reward || (int)$reward['is_available'] !== 1) {
+            throw new RuntimeException('Выбранное поощрение недоступно.');
+        }
+        if ((int)$reward['stock_qty'] <= 0) {
+            throw new RuntimeException('Данное поощрение закончилось на складе.');
+        }
+        if ((int)$curWallet['user_level_order'] < (int)$reward['min_level_order']) {
+            throw new RuntimeException('Требуется уровень не ниже «' . $reward['min_level_name'] . '».');
+        }
+        if ((int)$curWallet['current_balance'] < (int)$reward['cost_points']) {
+            throw new RuntimeException('Недостаточно баллов на счёте.');
+        }
+
+        $cost = (int)$reward['cost_points'];
+        $newBalance = (int)$curWallet['current_balance'] - $cost;
+        $newSpent = (int)$curWallet['total_spent'] + $cost;
+        $pickupCode = 'MUIV-' . random_int(1000, 9999);
+
+        $pdo->prepare("UPDATE user_wallets SET current_balance = :b, total_spent = :s WHERE wallet_id = :wid")
+            ->execute([':b' => $newBalance, ':s' => $newSpent, ':wid' => (int)$curWallet['wallet_id']]);
+
+        $pdo->prepare("UPDATE rewards SET stock_qty = stock_qty - 1 WHERE reward_id = :rid")
+            ->execute([':rid' => $rewardId]);
+
+        $pdo->prepare(
+            "INSERT INTO reward_orders (user_id, reward_id, points_spent, pickup_code, pickup_location, status)
+             VALUES (:uid, :rid, :pts, :code, 'Главный корпус, ауд. 314 (Кафедра Бизнес-информатики)', 'new')"
+        )->execute([':uid' => $userId, ':rid' => $rewardId, ':pts' => $cost, ':code' => $pickupCode]);
+
+        $pdo->prepare(
+            "INSERT INTO transactions (wallet_id, operation_type, amount, balance_after, reason, reference_code)
+             VALUES (:wid, 'deduction', :amt, :bal, :rsn, :ref)"
+        )->execute([
+            ':wid' => (int)$curWallet['wallet_id'],
+            ':amt' => $cost,
+            ':bal' => $newBalance,
+            ':rsn' => 'Обмен баллов: ' . $reward['title'],
+            ':ref' => $pickupCode,
+        ]);
+
+        $pdo->commit();
+        redirect('user_dashboard/my_orders.php');
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        redirect('user_dashboard/exchange.php');
+    }
+}
+
 // Получаем список актуальных наград
 $rewards = $pdo->query(
     "SELECT r.reward_id, r.title, r.reward_type, r.description, r.cost_points, r.stock_qty,
