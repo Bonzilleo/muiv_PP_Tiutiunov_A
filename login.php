@@ -41,6 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Ваша учётная запись заблокирована. Обратитесь к администратору программы.';
             } else {
                 loginUserSession($user);
+                if (in_array($user['role_code'], ['admin', 'manager'], true)) {
+                    redirect('admin_dashboard/index.php');
+                }
+
                 redirect('user_dashboard/dashboard.php');
             }
         } catch (PDOException $e) {
