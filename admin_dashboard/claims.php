@@ -31,6 +31,45 @@ requireRole(['admin', 'manager']);
     <main class="main-content">
         <div class="container">
 
+            <section class="card mb-3">
+                <div class="section-header" style="margin-bottom: 12px;">
+                    <div>
+                        <h1 class="page-title">Модерация заявок на начисление баллов</h1>
+                        <p class="text-muted-block">
+                            Проверьте прикреплённые участниками подтверждающие документы и примите решение по заявке.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Список заявок
+                </h2>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>№ / Дата</th>
+                                <th>Участник</th>
+                                <th>Мероприятие и комментарий</th>
+                                <th>Файл</th>
+                                <th>Статус / Баллы</th>
+                                <th style="min-width: 260px;">Решение по заявке</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
         </div>
     </main>
 
