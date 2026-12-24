@@ -1,6 +1,7 @@
 <?php
 
 require_once 'db.php';
+require_once 'functions.php';
 
 $rewards = [];
 $rewardTypes = [];
@@ -84,6 +85,13 @@ try {
                     Обменивайте накопленные бонусные баллы на награды от университета МУИВ.
                 </p>
 
+                <?php if (!isCurrentUserLoggedIn()): ?>
+                    <div class="alert alert-info mb-2" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <span>Чтобы обменять баллы на награды, войдите в личный кабинет.</span>
+                        <a href="login.php" class="btn btn-sm btn-primary">Войти в личный кабинет</a>
+                    </div>
+                <?php endif; ?>
+
                 <form method="get" action="<?= htmlspecialchars('catalog.php') ?>" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
                     <div style="flex: 1; min-width: 200px;">
                         <label for="type" class="form-label">Категория награды</label>
@@ -125,6 +133,7 @@ try {
             <?php if (!empty($rewards)): ?>
                 <section class="grid-3">
                     <?php foreach ($rewards as $reward): ?>
+                        <?php $inStock = ((int)$reward['stock_qty'] > 0); ?>
                         <article class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
                             <div>
                                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
@@ -149,6 +158,9 @@ try {
                             </div>
 
                             <div>
+                                <div style="font-size: 0.85rem; margin-bottom: 10px;">
+                                    <?= $inStock ? 'В наличии: ' . (int)$reward['stock_qty'] . ' шт.' : 'Временно закончилось' ?>
+                                </div>
                                 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; gap: 8px;">
                                     <strong class="accent-text-bold">
                                         <?= (int) $reward['cost_points'] ?> баллов
@@ -157,6 +169,11 @@ try {
                                         <a href="<?= htmlspecialchars('reward_detail.php?id=' . (int)$reward['reward_id']) ?>" class="btn btn-sm btn-outline">
                                             Подробнее
                                         </a>
+                                        <?php if ($inStock && isCurrentUserLoggedIn()): ?>
+                                            <a href="<?= htmlspecialchars('user_dashboard/exchange.php?reward_id=' . (int)$reward['reward_id']) ?>" class="btn btn-sm btn-primary">
+                                                Обменять
+                                            </a>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
