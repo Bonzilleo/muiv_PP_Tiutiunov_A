@@ -1,5 +1,7 @@
 <?php
+
 require_once 'db.php';
+require_once 'functions.php';
 
 $selectedCategory = isset($_GET['category']) ? (int)$_GET['category'] : 0;
 $sortBy = $_GET['sort'] ?? 'earliest_deadline';
@@ -87,6 +89,13 @@ try {
                     и подайте заявку с подтверждающим документом в личном кабинете для зачисления бонусных баллов.
                 </p>
 
+                <?php if (!isCurrentUserLoggedIn()): ?>
+                    <div class="alert alert-info mb-2" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <span>Чтобы подать заявку на начисление баллов за участие в мероприятии, войдите в личный кабинет.</span>
+                        <a href="login.php" class="btn btn-sm btn-primary">Войти в личный кабинет</a>
+                    </div>
+                <?php endif; ?>
+
                 <form method="get" action="<?= htmlspecialchars('activities.php') ?>" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
                     <div style="flex: 1; min-width: 220px;">
                         <label for="category" class="form-label">Направление активности</label>
@@ -153,9 +162,14 @@ try {
                                 <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
                                     <span>Дата проведения: <strong><?= htmlspecialchars(formatDate($activity['event_date'])) ?></strong></span>
                                 </div>
-                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <div class="mb-1" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                                     <span>Организатор: <?= htmlspecialchars($activity['organizer_unit']) ?> </span>
                                 </div>
+                                <?php if (isCurrentUserLoggedIn()): ?>
+                                    <a href="user_dashboard/submit_activity.php?activity_id=<?= (int)$activity['activity_id'] ?>" class="btn btn-sm btn-primary">
+                                        Оставить заявку
+                                    </a>
+                                <?php endif; ?>
                             </div>
                         </article>
                     <?php endforeach; ?>
