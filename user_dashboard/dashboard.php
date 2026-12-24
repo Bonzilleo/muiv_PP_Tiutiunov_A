@@ -8,6 +8,8 @@ require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../functions.php';
 require_once __DIR__ . '/../auth.php';
 
+requireRole(['student']);
+
 $userId = (int) $_SESSION['user']['user_id'];
 
 // Получаем данные счёта и текущего уровня пользователя

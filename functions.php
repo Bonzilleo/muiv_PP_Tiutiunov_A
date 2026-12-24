@@ -33,3 +33,16 @@ function redirect(string $path): void
     header('Location: ' . $base . '/' . ltrim($path, '/'));
     exit;
 }
+
+function requireRole(array $allowedRoles): void
+{
+    requireLogin();
+
+    $currentRole = getCurrentUserRole();
+    if (!in_array($currentRole, $allowedRoles, true)) {
+        if (in_array($currentRole, ['admin', 'manager'], true)) {
+            redirect('admin_dashboard/index.php');
+        }
+        redirect('user_dashboard/dashboard.php');
+    }
+}
