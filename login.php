@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
 
                     <?php if ($error !== ''): ?>
-                        <div class="alert alert-danger">
+                        <div class="alert alert-error">
                             <?= htmlspecialchars($error) ?>
                         </div>
                     <?php endif; ?>

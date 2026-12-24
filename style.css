@@ -322,6 +322,8 @@ a:hover {
 }
 
 .form-control {
+    color: var(--text-main);
+    background: #f8fafc;
     width: 100%;
     padding: 9px 12px;
     border: 1px solid #d1d5db;

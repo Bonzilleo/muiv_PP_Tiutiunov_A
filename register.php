@@ -141,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
 
                     <?php if (!empty($errors)): ?>
-                        <div class="alert alert-danger">
+                        <div class="alert alert-error">
                             <ul style="padding-left: 18px; margin: 0;">
                                 <?php foreach ($errors as $err): ?>
                                     <li>
