@@ -83,7 +83,7 @@ if ($nextLevel) {
                         <h1 class="page-title">
                             <?= htmlspecialchars($_SESSION['user']['full_name']) ?>
                         </h1>
-                        <p class="text-muted-block">
+                        <p class="muted-text">
                             <?= htmlspecialchars($_SESSION['user']['faculty'] ?: 'Московский университет им. С.Ю. Витте') ?>
                             <?php if (!empty($_SESSION['user']['study_group'])): ?>
                                 &bull; Группа: <strong>
@@ -101,7 +101,7 @@ if ($nextLevel) {
                             <?= htmlspecialchars($wallet['level_name']) ?> (&times;
                             <?= number_format((float) $wallet['accrual_multiplier'], 2, '.', '') ?>)
                         </span>
-                        <div class="text-sm-muted">
+                        <div class="muted-text">
                             Обновлено:
                             <?= htmlspecialchars(formatDate($wallet['updated_at'], true)) ?>
                         </div>
@@ -144,7 +144,7 @@ if ($nextLevel) {
                         На проверке: <span style="color: var(--primary);">
 
                         </span> &bull;
-                        К выдаче: <span class="text-success-bold">
+                        К выдаче: <span>
 
                         </span>
                     </div>
