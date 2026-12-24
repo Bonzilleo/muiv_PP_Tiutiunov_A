@@ -68,7 +68,8 @@ if ($nextLevel) {
 
 <body>
 
-    <?php include __DIR__ . '/../header.php' ?>;
+    <?php include __DIR__ . '/../header.php'; ?>
+    <?php include __DIR__ . '/user_menu.php'; ?>
 
     <main class="main-content">
         <div class="container">

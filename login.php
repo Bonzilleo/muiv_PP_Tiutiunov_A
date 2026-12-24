@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Ваша учётная запись заблокирована. Обратитесь к администратору программы.';
             } else {
                 loginUserSession($user);
-
+                redirect('user_dashboard/dashboard.php');
             }
         } catch (PDOException $e) {
             error_log('Ошибка авторизации: ' . $e->getMessage());

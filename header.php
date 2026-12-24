@@ -4,9 +4,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+$base = '';
+
 require_once 'functions.php';
 
 $currentScript = basename($_SERVER['SCRIPT_NAME']);
+$role = getCurrentUserRole();
 
 // 10 пунктов основного меню
 $mainMenu = [
@@ -36,8 +39,17 @@ $mainMenu = [
             </a>
 
             <div class="header-user-actions">
-                <a href="login.php" class="btn btn-sm btn-outline">Вход</a>
-                <a href="register.php" class="btn btn-sm btn-primary">Стать участником</a>
+                <?php if (isCurrentUserLoggedIn()): ?>
+                    <span>
+                        <?= htmlspecialchars($_SESSION['user']['full_name']) ?>
+                        <span class="role-tag"><?= htmlspecialchars($role) ?></span>
+                    </span>
+                    <a href="<?= $base ?>/user_dashboard/dashboard.php" class="btn btn-sm btn-primary">Кабинет</a>
+                    <a href="<?= $base ?>/logout.php" class="btn btn-sm btn-outline">Выход</a>
+                <?php else: ?>
+                    <a href="login.php" class="btn btn-sm btn-outline">Вход</a>
+                    <a href="register.php" class="btn btn-sm btn-primary">Стать участником</a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
