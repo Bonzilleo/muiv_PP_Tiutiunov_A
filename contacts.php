@@ -1,10 +1,67 @@
 <?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once 'db.php';
+require_once 'functions.php';
+
+$errors = [];
+
+$currentUserDb = null;
 $formData = [
-    'sender_name'  => '',
-    'sender_email' => '',
-    'subject'      => '',
+    'subject' => '',
     'message_text' => '',
 ];
+
+// Если пользователь авторизован, получаем его актуальные ФИО и почту
+if (isCurrentUserLoggedIn()) {
+    $userId = (int) $_SESSION['user']['user_id'];
+    $userStmt = $pdo->prepare("SELECT user_id, full_name, email FROM users WHERE user_id = :uid LIMIT 1");
+    $userStmt->execute([':uid' => $userId]);
+    $currentUserDb = $userStmt->fetch() ?: null;
+}
+
+// Обработка отправки формы
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$currentUserDb) {
+        redirect('login.php');
+    }
+
+    $formData['subject'] = trim($_POST['subject'] ?? '');
+    $formData['message_text'] = trim($_POST['message_text'] ?? '');
+
+    if ($formData['subject'] === '') {
+        $errors[] = 'Выберите тему обращения.';
+    }
+
+    if ($formData['message_text'] === '') {
+        $errors[] = 'Текст сообщения не должен быть пустым';
+    }
+
+    if (empty($errors)) {
+        try {
+            $stmt = $pdo->prepare(
+                "INSERT INTO feedback_messages (user_id, sender_name, sender_email, subject, message_text, status)
+                 VALUES (:user_id, :sender_name, :sender_email, :subject, :message_text, 'new')"
+            );
+            $stmt->execute([
+                ':user_id' => (int) $currentUserDb['user_id'],
+                ':sender_name' => $currentUserDb['full_name'],
+                ':sender_email' => $currentUserDb['email'],
+                ':subject' => $formData['subject'],
+                ':message_text' => $formData['message_text'],
+            ]);
+
+            redirect('contacts.php');
+        } catch (PDOException $e) {
+            error_log('Ошибка сохранения обращения обратной связи: ' . $e->getMessage());
+            $errors[] = 'Не удалось сохранить обращение из-за технической ошибки. Попробуйте позже.';
+        }
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -36,7 +93,7 @@ $formData = [
             </section>
 
             <section style="align-items: start;">
-                <div class="card"; style="margin-bottom: 14px;">
+                <div class="card" ; style="margin-bottom: 14px;">
                     <h2 class="card-title">
                         Контактная информация
                     </h2>
@@ -69,69 +126,84 @@ $formData = [
                         <strong style="display: block; color: var(--primary);">График выдачи поощрений и
                             консультаций:</strong>
                         <span>Пн–Пт: с 10:00 до 18:00 (перерыв с 13:00 до 14:00)</span><br>
-                        <span style="font-size: 0.88rem; color: var(--text-muted);">Сб, Вс — выходные дни</span>
+                        <span>Сб, Вс — выходные дни</span>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h2 class="card-title">
-                        Форма обратной связи
-                    </h2>
+                    <h2 class="card-title">Форма обратной связи</h2>
 
-                    <form method="post" action="<?= htmlspecialchars('contacts.php') ?>" novalidate>
-                        <div class="form-group">
-                            <label for="sender_name" class="form-label">Ваше ФИО <span
-                                    style="color: var(--danger);">*</span></label>
-                            <input type="text" id="sender_name" name="sender_name" class="form-control"
-                                value="<?= htmlspecialchars($formData['sender_name']) ?>"
-                                placeholder="Например: Смирнов Алексей Петрович" required>
+                    <?php if ($currentUserDb): ?>
+                        <?php if (!empty($errors)): ?>
+                            <div class="alert alert-danger">
+                                <ul style="padding-left: 18px; margin: 0;">
+                                    <?php foreach ($errors as $err): ?>
+                                        <li><?= htmlspecialchars($err) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+
+                        <form method="post" action="<?= htmlspecialchars('contacts.php') ?>" novalidate>
+                            <div class="form-group">
+                                <label class="form-label">Ваше ФИО</label>
+                                <input type="text" class="form-control"
+                                    value="<?= htmlspecialchars($currentUserDb['full_name']) ?>" readonly disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Электронная почта</label>
+                                <input type="email" class="form-control"
+                                    value="<?= htmlspecialchars($currentUserDb['email']) ?>" readonly disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="subject" class="form-label">Тема обращения <span
+                                        style="color: var(--danger);">*</span></label>
+                                <select id="subject" name="subject" class="form-control" required>
+                                    <option value="">— Выберите тему —</option>
+                                    <?php
+                                    $subjects = [
+                                        'Начисление баллов за мероприятие',
+                                        'Подтверждение статуса заявки',
+                                        'Обмен баллов и выдача поощрений',
+                                        'Технический вопрос по работе личного кабинета',
+                                        'Предложение по развитию программы лояльности',
+                                    ];
+                                    foreach ($subjects as $subj):
+                                        ?>
+                                        <option value="<?= htmlspecialchars($subj) ?>" <?= $formData['subject'] === $subj ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($subj) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="message_text" class="form-label">Текст сообщения <span
+                                        style="color: var(--danger);">*</span></label>
+                                <textarea id="message_text" name="message_text" rows="5" class="form-control"
+                                    placeholder="Опишите ваш вопрос или ситуацию..."
+                                    required><?= htmlspecialchars($formData['message_text']) ?></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Отправить сообщение
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <div class="alert alert-info mb-2">
+                            Отправка обращений через форму обратной связи доступна только авторизованным участникам
+                            программы лояльности.
                         </div>
-
-                        <div class="form-group">
-                            <label for="sender_email" class="form-label">Электронная почта <span
-                                    style="color: var(--danger);">*</span></label>
-                            <input type="email" id="sender_email" name="sender_email" class="form-control"
-                                value="<?= htmlspecialchars($formData['sender_email']) ?>" placeholder="student@muiv.ru" required>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <a href="login.php" class="btn btn-primary">Войти в личный кабинет</a>
+                            <a href="register.php" class="btn btn-outline">Зарегистрироваться</a>
                         </div>
-
-                        <div class="form-group">
-                            <label for="subject" class="form-label">Тема обращения <span
-                                    style="color: var(--danger);">*</span></label>
-                            <select id="subject" name="subject" class="form-control" required>
-                                <option value="">— Выберите тему —</option>
-                                <?php
-                                $subjects = [
-                                    'Начисление баллов за мероприятие',
-                                    'Подтверждение статуса заявки',
-                                    'Обмен баллов и выдача поощрений',
-                                    'Технический вопрос по работе личного кабинета',
-                                    'Предложение по развитию программы лояльности',
-                                ];
-                                foreach ($subjects as $subj):
-                                    ?>
-                                    <option value="<?= htmlspecialchars($subj) ?>" <?= $formData['subject'] === $subj ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($subj) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="message_text" class="form-label">Текст сообщения <span
-                                    style="color: var(--danger);">*</span></label>
-                            <textarea id="message_text" name="message_text" rows="5" class="form-control"
-                                placeholder="Опишите ваш вопрос или ситуацию..."
-                                required><?= htmlspecialchars($formData['message_text']) ?></textarea>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary" style="width: 100%;">
-                            Отправить сообщение
-                        </button>
-                    </form>
-
+                    <?php endif; ?>
                 </div>
-
-
+            </section>
+        </div>
     </main>
 
     <?php include 'footer.php'; ?>

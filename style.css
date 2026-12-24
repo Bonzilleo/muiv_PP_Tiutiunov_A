@@ -417,3 +417,9 @@ a:hover {
     color: #991b1b;
     border: 1px solid #fca5a5;
 }
+
+.alert-info {
+    background: #cedfff;
+    color: #2e5fb9;
+    border: 1px solid #92b7fd;
+}
