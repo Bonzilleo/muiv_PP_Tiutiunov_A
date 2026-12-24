@@ -52,6 +52,26 @@ if ($nextLevel) {
     $pointsToNext = max(0, (int) $nextLevel['min_points'] - (int) $wallet['total_earned']);
 }
 
+// Получаем количество заявок и заказов пользователя
+$pendingClaimsStmt = $pdo->prepare("SELECT COUNT(*) FROM activity_claims WHERE user_id = :uid AND status = 'pending'");
+$pendingClaimsStmt->execute([':uid' => $userId]);
+$pendingClaimsCount = (int) $pendingClaimsStmt->fetchColumn();
+
+$activeOrdersStmt = $pdo->prepare("SELECT COUNT(*) FROM reward_orders WHERE user_id = :uid AND status IN ('new', 'ready')");
+$activeOrdersStmt->execute([':uid' => $userId]);
+$activeOrdersCount = (int) $activeOrdersStmt->fetchColumn();
+
+// Получаем последние 5 транзакций по счету
+$tranStmt = $pdo->prepare(
+    "SELECT operation_type, amount, balance_after, reason, reference_code, created_at
+     FROM transactions
+     WHERE wallet_id = :wid
+     ORDER BY created_at DESC, transaction_id DESC
+     LIMIT 5"
+);
+$tranStmt->execute([':wid' => (int) $wallet['wallet_id']]);
+$recentTransactions = $tranStmt->fetchAll();
+
 ?>
 
 <!DOCTYPE html>
@@ -83,7 +103,7 @@ if ($nextLevel) {
                         <h1 class="page-title">
                             <?= htmlspecialchars($_SESSION['user']['full_name']) ?>
                         </h1>
-                        <p class="muted-text">
+                        <p class="text-muted-block">
                             <?= htmlspecialchars($_SESSION['user']['faculty'] ?: 'Московский университет им. С.Ю. Витте') ?>
                             <?php if (!empty($_SESSION['user']['study_group'])): ?>
                                 &bull; Группа: <strong>
@@ -101,7 +121,7 @@ if ($nextLevel) {
                             <?= htmlspecialchars($wallet['level_name']) ?> (&times;
                             <?= number_format((float) $wallet['accrual_multiplier'], 2, '.', '') ?>)
                         </span>
-                        <div class="muted-text">
+                        <div class="text-sm-muted">
                             Обновлено:
                             <?= htmlspecialchars(formatDate($wallet['updated_at'], true)) ?>
                         </div>
@@ -116,7 +136,7 @@ if ($nextLevel) {
                         <?= (int) $wallet['current_balance'] ?> <span
                             style="font-size: 1rem; font-weight: 500;">баллов</span>
                     </div>
-                    <a href=" " style="font-size: 0.88rem; font-weight: 500;">
+                    <a href="<?= htmlspecialchars('exchange.php') ?>" style="font-size: 0.88rem; font-weight: 500;">
                         Обменять на поощрения &rarr;
                     </a>
                 </div>
@@ -125,30 +145,23 @@ if ($nextLevel) {
                     <div class="muted-text">Всего накоплено / Потрачено</div>
                     <div class="page-title mt-1">
                         <div class="page-title mt-1">
-                            <span>
-                                <?= (int) $wallet['total_earned'] ?>
-                            </span> /
-                            <span>
-                                <?= (int) $wallet['total_spent'] ?>
-                            </span>
+                            <span class="text-success-bold"><?= (int) $wallet['total_earned'] ?></span> /
+                            <span class="text-accent-bold"><?= (int) $wallet['total_spent'] ?></span>
                         </div>
                     </div>
-                    <a href=" " style="font-size: 0.88rem; font-weight: 500;">
-                        Полная выписка и экспорт &rarr;
+                    <a href="<?= htmlspecialchars('transactions.php') ?>" style="font-size: 0.88rem; font-weight: 500;">
+                        Полная выписка &rarr;
                     </a>
                 </div>
 
                 <div class="card" style="border-left: 4px solid var(--accent);">
                     <div class="muted-text">Активные заявки и заказы</div>
                     <div class="item-title mt-1">
-                        На проверке: <span style="color: var(--primary);">
-
-                        </span> &bull;
-                        К выдаче: <span>
-
-                        </span>
+                        На проверке: <span style="color: var(--primary);"><?= $pendingClaimsCount ?></span> &bull;
+                        К выдаче: <span class="text-success-bold"><?= $activeOrdersCount ?></span>
                     </div>
-                    <a href=" " style="font-size: 0.88rem; font-weight: 500;">
+                    <a href="<?= htmlspecialchars('submit_activity.php') ?>"
+                        style="font-size: 0.88rem; font-weight: 500;">
                         Подать новую заявку &rarr;
                     </a>
                 </div>
@@ -181,16 +194,54 @@ if ($nextLevel) {
             <section class="card">
                 <div>
                     <h2 class="card-title" style="margin-bottom: 0;">Последние операции по счёту</h2>
-                    <a href=" " class="btn btn-sm btn-outline">Вся история</a>
-
-                    <p class="muted-text">
-                        По вашему счёту пока нет операций. Выберите мероприятие и подайте первую заявку на
-                        начисление баллов!
-                    </p>
+                    <a href="<?= htmlspecialchars('transactions.php') ?>" class="btn btn-sm mt-1 mb-1 btn-outline">Вся
+                        история</a>
                 </div>
 
+                <?php if (!empty($recentTransactions)): ?>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Основание операции</th>
+                                    <th>Код</th>
+                                    <th>Сумма</th>
+                                    <th>Остаток</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($recentTransactions as $tran): ?>
+                                    <?php $isAccrual = ($tran['operation_type'] === 'accrual'); ?>
+                                    <tr>
+                                        <td>
+                                            <?= htmlspecialchars(formatDate($tran['created_at'], true)) ?>
+                                        </td>
+                                        <td>
+                                            <?= htmlspecialchars($tran['reason']) ?>
+                                        </td>
+                                        <td><span class="role-tag">
+                                                <?= htmlspecialchars($tran['reference_code'] ?? '—') ?>
+                                            </span></td>
+                                        <td class="<?= $isAccrual ? 'text-success-bold' : 'text-danger-bold' ?>">
+                                            <?= $isAccrual ? '+' : '-' ?>
+                                            <?= (int) $tran['amount'] ?>
+                                        </td>
+                                        <td><strong>
+                                                <?= (int) $tran['balance_after'] ?>
+                                            </strong></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p class="text-muted-block">
+                        По вашему бонусному счёту пока нет операций. Выберите мероприятие и подайте первую заявку на
+                        начисление баллов!
+                    </p>
+                <?php endif; ?>
             </section>
-
 
         </div>
     </main>
