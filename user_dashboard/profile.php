@@ -26,6 +26,41 @@ if (!$user) {
     redirect('logout.php');
 }
 
+// Обновление пароля пользователя
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'change_password') {
+    $currentPassword = $_POST['current_password'] ?? '';
+    $newPassword = $_POST['new_password'] ?? '';
+    $confirmPassword = $_POST['confirm_password'] ?? '';
+
+    $isCurrentValid = password_verify($currentPassword, $user['password_hash']);
+
+    if (!$isCurrentValid) {
+        $passwordErrors[] = 'Текущий пароль указан неверно.';
+    }
+    if (mb_strlen($newPassword) < 6) {
+        $passwordErrors[] = 'Новый пароль должен содержать не менее 6 символов.';
+    }
+    if ($newPassword !== $confirmPassword) {
+        $passwordErrors[] = 'Новый пароль и подтверждение не совпадают.';
+    }
+
+    if (empty($passwordErrors)) {
+        try {
+            $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+            $updPass = $pdo->prepare("UPDATE users SET password_hash = :hash WHERE user_id = :uid");
+            $updPass->execute([
+                ':hash' => $newHash,
+                ':uid' => $userId,
+            ]);
+
+            redirect('user_dashboard/profile.php');
+        } catch (PDOException $e) {
+            error_log('Ошибка смены пароля: ' . $e->getMessage());
+            $passwordErrors[] = 'Не удалось обновить пароль из-за технической ошибки.';
+        }
+    }
+}
+
 ?>
 
 
@@ -126,6 +161,18 @@ if (!$user) {
 
             <section class="card">
                 <h2 class="card-title">Cменить пароль</h2>
+
+                 <?php if (!empty($passwordErrors)): ?>
+                    <div class="alert alert-error">
+                        <ul style="padding-left: 18px; margin: 0;">
+                            <?php foreach ($passwordErrors as $err): ?>
+                                <li>
+                                    <?= htmlspecialchars($err) ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
 
                 <form method="post" action="profile.php" novalidate>
                     <input type="hidden" name="action" value="change_password">
