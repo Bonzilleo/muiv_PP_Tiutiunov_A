@@ -9,7 +9,6 @@ $base = '';
 require_once 'functions.php';
 
 $currentScript = basename($_SERVER['SCRIPT_NAME']);
-$role = getCurrentUserRole();
 
 // 10 пунктов основного меню
 $mainMenu = [
@@ -21,7 +20,6 @@ $mainMenu = [
     ['title' => 'Новости и акции', 'file' => 'news.php'],
     ['title' => 'Вопросы (FAQ)', 'file' => 'faq.php'],
     ['title' => 'Контакты', 'file' => 'contacts.php'],
-    // Панель для пользователя добавлю позже
     ['title' => 'Личный кабинет', 'file' => 'login.php'],
     ['title' => 'Регистрация', 'file' => 'register.php'],
 ];
@@ -42,7 +40,7 @@ $mainMenu = [
                 <?php if (isCurrentUserLoggedIn()): ?>
                     <span>
                         <?= htmlspecialchars($_SESSION['user']['full_name']) ?>
-                        <span class="role-tag"><?= htmlspecialchars($role) ?></span>
+                        <span class="role-tag"><?= htmlspecialchars($_SESSION['user']['role_name']) ?></span>
                     </span>
                     <a href="<?= $base ?>/user_dashboard/dashboard.php" class="btn btn-sm btn-primary">Кабинет</a>
                     <a href="<?= $base ?>/logout.php" class="btn btn-sm btn-outline">Выход</a>
@@ -63,7 +61,7 @@ $mainMenu = [
                     ?>
                     <li class="nav-item">
                         <!-- На панели меню будем помечать темным цветом текущую страницу -->
-                        <a href="<?= htmlspecialchars($item['file']) ?>" class="nav-link<?= $isActive ? ' active' : '' ?>">
+                        <a href="<?= $base ?>/<?= htmlspecialchars($item['file']) ?>" class="nav-link<?= $isActive ? ' active' : '' ?>">
                             <?= htmlspecialchars($item['title']) ?>
                         </a>
                     </li>
