@@ -27,6 +27,28 @@ $generalStats['pending_claims'] = $pendingClaimsCount;
 $activeOrdersCount = $pdo->query("SELECT COUNT(*) FROM reward_orders WHERE status IN ('new', 'ready')")->fetchColumn();
 $generalStats['active_orders'] = $activeOrdersCount;
 
+// Последние 5 заявок, ожидающих проверки
+$latestPendingClaims = $pdo->query(
+    "SELECT ac.claim_id, ac.created_at, u.full_name, u.study_group, a.title AS activity_title, a.points_reward
+     FROM activity_claims ac
+     JOIN users u ON ac.user_id = u.user_id
+     JOIN activities a ON ac.activity_id = a.activity_id
+     WHERE ac.status = 'pending'
+     ORDER BY ac.created_at ASC
+     LIMIT 5"
+)->fetchAll();
+
+// Последние 5 новых заказов на поощрения
+$latestOrders = $pdo->query(
+    "SELECT o.order_id, o.pickup_code, o.points_spent, o.status, o.created_at,
+            u.full_name, r.title AS reward_title
+     FROM reward_orders o
+     JOIN users u ON o.user_id = u.user_id
+     JOIN rewards r ON o.reward_id = r.reward_id
+     WHERE o.status IN ('new', 'ready')
+     ORDER BY o.created_at DESC
+     LIMIT 5"
+)->fetchAll();
 
 ?>
 
@@ -67,25 +89,132 @@ $generalStats['active_orders'] = $activeOrdersCount;
                     <div class="page-title mt-1" style="color: var(--primary);">
                         <?= $generalStats['students_count'] ?>
                     </div>
-                    <a href=" " style="font-size: 0.88rem; font-weight: 500;">Управление пользователями
+                    <a href="users.php"" style=" font-size: 0.88rem; font-weight: 500;">Управление пользователями
                         &rarr;</a>
                 </div>
 
                 <div class="card" style="border-left: 4px solid var(--accent);">
                     <div class="muted-text">Заявок на проверке</div>
-                    <div class="page-title mt-1 text-accent-bold">
+                    <div class="page-title mt-1" style="color: var(--primary);">
                         <?= $generalStats['pending_claims'] ?>
                     </div>
-                    <a href=" " style="font-size: 0.88rem; font-weight: 500;">Перейти к модерации &rarr;</a>
+                    <a href="claims.php" style="font-size: 0.88rem; font-weight: 500;">Модерация заявок &rarr;</a>
                 </div>
 
                 <div class="card" style="border-left: 4px solid var(--success);">
                     <div class="muted-text">Активных заказов к выдаче</div>
-                    <div class="page-title mt-1 text-success-bold">
+                    <div class="page-title mt-1" style="color: var(--primary);">
                         <?= $generalStats['active_orders'] ?>
                     </div>
-                    <a href=" " style="font-size: 0.88rem; font-weight: 500;">Управление заказами &rarr;</a>
+                    <a href="orders.php" style="font-size: 0.88rem; font-weight: 500;">Управление заказами &rarr;</a>
                 </div>
+            </section>
+
+            <section class="card mb-3">
+                <div class="section-header">
+                    <h2 class="card-title" style="margin-bottom: 0;">Заявки на начисление баллов, ожидающие проверки
+                    </h2>
+                    <a href="claims.php" class="btn btn-sm btn-outline">Все заявки</a>
+                </div>
+
+                <?php if (!empty($latestPendingClaims)): ?>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Дата</th>
+                                    <th>Участник</th>
+                                    <th>Группа</th>
+                                    <th>Мероприятие</th>
+                                    <th>Базовый номинал</th>
+                                    <th>Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($latestPendingClaims as $claim): ?>
+                                    <tr>
+                                        <td>#
+                                            <?= (int) $claim['claim_id'] ?>
+                                        </td>
+                                        <td>
+                                            <?= htmlspecialchars(formatDate($claim['created_at'], true)) ?>
+                                        </td>
+                                        <td><strong>
+                                                <?= htmlspecialchars($claim['full_name']) ?>
+                                            </strong></td>
+                                        <td>
+                                            <?= htmlspecialchars($claim['study_group'] ?: '—') ?>
+                                        </td>
+                                        <td>
+                                            <?= htmlspecialchars($claim['activity_title']) ?>
+                                        </td>
+                                        <td class="success-text-bold">+
+                                            <?= (int) $claim['points_reward'] ?>
+                                        </td>
+                                        <td>
+                                            <a href="claims.php" class="btn btn-sm btn-primary">Проверить</a>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p class="muted-text">Новых заявок на рассмотрении нет.</p>
+                <?php endif; ?>
+            </section>
+
+            <section class="card">
+                <div class="section-header">
+                    <h2 class="card-title" style="margin-bottom: 0;">Активные заказы поощрений</h2>
+                    <a href="orders.php" class="btn btn-sm btn-outline">Все заказы</a>
+                </div>
+
+                <?php if (!empty($latestOrders)): ?>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Дата</th>
+                                    <th>Участник</th>
+                                    <th>Поощрение</th>
+                                    <th>Код получения</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($latestOrders as $order): ?>
+                                    <tr>
+                                        <td>
+                                            <?= (int) $order['order_id'] ?>
+                                        </td>
+                                        <td>
+                                            <?= htmlspecialchars(formatDate($order['created_at'], true)) ?>
+                                        </td>
+                                        <td><strong>
+                                                <?= htmlspecialchars($order['full_name']) ?>
+                                            </strong></td>
+                                        <td>
+                                            <?= htmlspecialchars($order['reward_title']) ?>
+                                        </td>
+                                        <td><span class="role-tag">
+                                                <?= htmlspecialchars($order['pickup_code']) ?>
+                                            </span></td>
+                                        <td>
+                                            <span>
+                                                <?= $order['status'] === 'ready' ? 'Готов к выдаче' : 'Новый' ?>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p class="muted-text">Активных заказов, ожидающих выдачи, сейчас нет.</p>
+                <?php endif; ?>
             </section>
 
         </div>
