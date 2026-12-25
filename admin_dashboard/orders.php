@@ -14,6 +14,27 @@ $managerId = (int) $_SESSION['user']['user_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
+        // Попытка массового подверждения заявок
+        if (!empty($_POST['bulk_action'])) {
+            $selectedIds = array_map('intval', $_POST['selected_orders'] ?? []);
+            $selectedIds = array_filter($selectedIds, fn(int $id): bool => $id > 0);
+
+            if (empty($selectedIds)) {
+                redirect('admin_dashboard/orders.php');
+            }
+
+            $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
+
+            if ($_POST['bulk_action'] === 'bulk_ready') {
+                $stmt = $pdo->prepare("UPDATE reward_orders SET status = 'ready' WHERE status = 'new' AND order_id IN ($placeholders)");
+                $stmt->execute($selectedIds);
+            } elseif ($_POST['bulk_action'] === 'bulk_issued') {
+                $stmt = $pdo->prepare("UPDATE reward_orders SET status = 'issued', issued_at = NOW() WHERE status IN ('new', 'ready') AND order_id IN ($placeholders)");
+                $stmt->execute($selectedIds);
+            }
+            redirect('admin_dashboard/orders.php');
+        }
+
         // Одиночное подтверждение или отказ заявки
         if (!empty($_POST['row_action']) && str_contains($_POST['row_action'], ':')) {
             [$action, $idStr] = explode(':', $_POST['row_action'], 2);
@@ -175,10 +196,10 @@ $orders = $stmt->fetchAll();
                                         </thead>
                                         <?php
                                         $statusMap = [
-                                            'new' => ['label' => 'Оформлен', 'class' => 'text-accent-bold'],
-                                            'ready' => ['label' => 'Готов к выдаче', 'class' => 'text-success-bold'],
-                                            'issued' => ['label' => 'Выдан', 'class' => 'text-success-bold'],
-                                            'cancelled' => ['label' => 'Отменён', 'class' => 'text-danger-bold'],
+                                            'new' => ['label' => 'Оформлен'],
+                                            'ready' => ['label' => 'Готов к выдаче'],
+                                            'issued' => ['label' => 'Выдан'],
+                                            'cancelled' => ['label' => 'Отменён'],
                                         ];
                                         foreach ($orders as $ord):
                                             $st = $statusMap[$ord['status']] ?? ['label' => $ord['status'], 'class' => ''];
@@ -219,7 +240,7 @@ $orders = $stmt->fetchAll();
                                                         <?= htmlspecialchars($ord['pickup_code']) ?>
                                                     </span></td>
                                                 <td>
-                                                    <span class="<?= htmlspecialchars($st['class']) ?>">
+                                                    <span>
                                                         <?= htmlspecialchars($st['label']) ?>
                                                     </span>
                                                     <?php if (!empty($ord['issued_at'])): ?>
@@ -272,3 +293,17 @@ $orders = $stmt->fetchAll();
 </body>
 
 </html>
+
+<script>
+    // Скрипт JS для выделения чекбокса всех видимых заказов, если отмечен чекбокс в столбце таблицы
+    document.addEventListener('DOMContentLoaded', function () {
+        const selectAll = document.getElementById('selectAllOrders');
+        if (selectAll) {
+            selectAll.addEventListener('change', function () {
+                document.querySelectorAll('.order-checkbox').forEach(function (cb) {
+                    cb.checked = selectAll.checked;
+                });
+            });
+        }
+    });
+</script>
