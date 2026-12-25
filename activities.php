@@ -165,7 +165,7 @@ try {
                                 <div class="mb-1" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                                     <span>Организатор: <?= htmlspecialchars($activity['organizer_unit']) ?> </span>
                                 </div>
-                                <?php if (isCurrentUserLoggedIn()): ?>
+                                <?php if (getCurrentUserRole() === 'student'): ?>
                                     <a href="user_dashboard/submit_activity.php?activity_id=<?= (int)$activity['activity_id'] ?>" class="btn btn-sm btn-primary">
                                         Оставить заявку
                                     </a>

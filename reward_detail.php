@@ -11,6 +11,9 @@ $reward = null;
 $userWallet = null;
 $rewardId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
+$isStaff = in_array(getCurrentUserRole(), ['admin', 'manager'], true);
+$isAvailable = $isStaff ? '' : 'AND r.is_available = 1';
+
 if ($rewardId > 0) {
     try {
         $stmt = $pdo->prepare(
@@ -19,7 +22,7 @@ if ($rewardId > 0) {
                     l.level_id AS min_level_id, l.level_name, l.badge_color, l.sort_order AS min_level_order
              FROM rewards r
              JOIN loyalty_levels l ON r.min_level_id = l.level_id
-             WHERE r.reward_id = :id AND r.is_available = 1
+             WHERE r.reward_id = :id $isAvailable
              LIMIT 1"
         );
         $stmt->execute([':id' => $rewardId]);
@@ -72,8 +75,8 @@ if ($reward && isCurrentUserLoggedIn()) {
                 $inStock = ((int) $reward['stock_qty'] > 0);
                 $costPoints = (int) $reward['cost_points'];
                 ?>
-                
-                <?php if (isCurrentUserLoggedIn() && $userWallet): ?>
+
+                <?php if (getCurrentUserRole() === 'student' && $userWallet): ?>
                     <section class="card mb-2" style="padding: 12px 18px; border-left: 4px solid var(--primary);">
                         <div class="muted-text">Доступный баланс:</div>
                         <div class="page-title" style="color: var(--primary); margin-bottom: 2px;">
@@ -92,6 +95,11 @@ if ($reward && isCurrentUserLoggedIn()) {
                                 style="font-size: 0.82rem; font-weight: 600; color: #fff; background: <?= htmlspecialchars($reward['badge_color']) ?>; padding: 3px 10px; border-radius: 12px;">
                                 Минимальный уровень: <?= htmlspecialchars($reward['level_name']) ?>
                             </span>
+                            <?php if ((int) $reward['is_available'] === 0): ?>
+                                <span class="role-tag" style="background: #fee2e2; color: #991b1b;">
+                                    Скрыто с витрины
+                                </span>
+                            <?php endif; ?>
                         </div>
                         <span class="muted-text">
                             Добавлено: <?= htmlspecialchars(formatDate($reward['created_at'])) ?>
@@ -101,18 +109,20 @@ if ($reward && isCurrentUserLoggedIn()) {
                     <h1 class="page-title mb-2"><?= htmlspecialchars($reward['title']) ?></h1>
 
                     <?php if (!empty($reward['image_path'])): ?>
-                        <img src="<?= htmlspecialchars(ltrim($reward['image_path'], '/')) ?>"
-                            alt="<?= htmlspecialchars($reward['title']) ?>"
-                            style="width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border-color);"
+                        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 16px; text-align: center;"
                             class="mb-2">
+                            <img src="<?= htmlspecialchars(ltrim($reward['image_path'], '/')) ?>"
+                                alt="<?= htmlspecialchars($reward['title']) ?>"
+                                style="max-width: 100%; max-height: 280px; width: auto; height: auto; object-fit: contain; border-radius: 6px;">
+                        </div>
                     <?php endif; ?>
 
                     <h2 class="card-title">Описание награды</h2>
                     <p class="muted-text mb-3" style="line-height: 1.65;">
                         <?= htmlspecialchars($reward['description']) ?>
                     </p>
-                    <div
-                        class="mb-3" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px;">
+                    <div class="mb-3"
+                        style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px;">
                         <div class="muted-text">Стоимость обмена</div>
                         <div class="page-title accent-text-bold mt-1 mb-2"><?= $costPoints ?> баллов</div>
 
@@ -126,7 +136,7 @@ if ($reward && isCurrentUserLoggedIn()) {
                         </div>
                     </div>
 
-                    <?php if (isCurrentUserLoggedIn() && $userWallet): ?>
+                    <?php if (getCurrentUserRole() === 'student' && $userWallet): ?>
                         <?php
                         $requiredPoints = ((int) $userWallet['current_balance'] >= $costPoints);
                         $requiredLevel = ((int) $userWallet['user_level_order'] >= (int) $reward['min_level_order']);
@@ -151,12 +161,12 @@ if ($reward && isCurrentUserLoggedIn()) {
                                 Посмотреть как накопить баллы
                             </a>
                         <?php else: ?>
-                            <a href="user_dashboard/exchange.php?reward_id=<?= (int) $reward['reward_id'] ?>" class="btn btn-primary"
-                                style="width: 100%;">
+                            <a href="user_dashboard/exchange.php?reward_id=<?= (int) $reward['reward_id'] ?>"
+                                class="btn btn-primary" style="width: 100%;">
                                 Оформить обмен баллов
                             </a>
                         <?php endif; ?>
-                    <?php else: ?>
+                    <?php elseif (!isCurrentUserLoggedIn()): ?>
                         <p class="mt-2 mb-2">
                             Войдите в личный кабинет участника программы лояльности, чтобы обменять накопленные баллы на это
                             поощрение.
