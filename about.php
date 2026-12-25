@@ -1,3 +1,11 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -60,7 +68,7 @@
                         <strong style="color: var(--primary); display: block; margin-bottom: 6px;">Шаг 1. Участие в
                             событии</strong>
                         <span style="font-size: 0.92rem; color: var(--text-muted);">
-                            Выберите актуальное мероприятие в разделе «Как копить баллы» и примите в нём участие.
+                            Выберите актуальное мероприятие в разделе «Каталог мероприятий» и примите в нём участие.
                         </span>
                     </div>
 

@@ -1,3 +1,12 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="ru">
 
@@ -53,7 +62,7 @@
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">За какие мероприятия и достижения начисляются бонусные баллы?</strong>
                     </summary>
                     <div style="color: var(--text-muted); max-width: 820px; margin-bottom: 12px;">
-                        <p>Актуальный список мероприятий унивеситета с указанием номинала баллов доступен в разделе «Как копить баллы».</p>
+                        <p>Актуальный список мероприятий унивеситета с указанием номинала баллов доступен в разделе «Каталог мероприятий».</p>
                     </div>
                 </details>
             </section>
@@ -73,7 +82,7 @@
                     <summary><strong style="font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 12px;">Сколько времени занимает проверка заявки менеджером?'</strong>
                     </summary>
                     <div style="color: var(--text-muted); max-width: 820px; margin-bottom: 12px;">
-                        <p>Стандартный срок проверки заявки и приложенного подтверждающего документа куратором кафедры составляет от 1 до 3 рабочих дней. 
+                        <p>Стандартный срок проверки заявки и приложенного подтверждающего документа менеджером составляет от 1 до 3 рабочих дней. 
                            Статус заявки можно отслеживать в вашем личном кабинете.</p>
                     </div>
                 </details>

@@ -28,13 +28,13 @@ $mainMenu = [
 <header class="site-header">
     <div class="header-top">
         <div class="container header-top-inner">
-            <a href="index.php" class="uni-logo">
+            <div class="uni-logo">
                 <span class="uni-badge">МУИВ</span>
                 <span class="uni-text">
                     <strong>Программа лояльности</strong>
                     <small>Личный кабинет участника</small>
                 </span>
-            </a>
+            </div>
 
             <div class="header-user-actions">
                 <?php if (isCurrentUserLoggedIn()): ?>
