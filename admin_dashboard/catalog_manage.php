@@ -89,15 +89,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Массовые действия с мероприятиями
-        if ($formType === 'bulk_activities' && !empty($_POST['bulk_act'])) {
-            $ids = array_values(array_filter(array_map('intval', $_POST['activity_ids'] ?? []), fn(int $v): bool => $v > 0));
-            
-            if (!empty($ids)) {
-                $ph = implode(',', array_fill(0, count($ids), '?'));
-                $newState = ($_POST['bulk_act'] === 'activate') ? 1 : 0;
-                $stmt = $pdo->prepare("UPDATE activities SET is_active = $newState WHERE activity_id IN ($ph)");
-                $stmt->execute($ids);
+         if ($formType === 'bulk_activities' && !empty($_POST['bulk_act'])) {
+            $selectedIds = array_map('intval', $_POST['activity_ids'] ?? []);
+            $selectedIds = array_filter($selectedIds, fn(int $id): bool => $id > 0);
+            $selectedIds = array_values($selectedIds);
+
+            if (empty($selectedIds)) {
+                redirect('admin_dashboard/catalog_manage.php?tab=activities');
             }
+
+            $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
+            $newState = ($_POST['bulk_act'] === 'activate') ? 1 : 0;
+
+            $stmt = $pdo->prepare("UPDATE activities SET is_active = $newState WHERE activity_id IN ($placeholders)");
+            $stmt->execute($selectedIds);
+
             redirect('admin_dashboard/catalog_manage.php?tab=activities');
         }
 
@@ -179,7 +185,7 @@ $rewards = $pdo->query(
             <section class="card mb-3">
                 <h1 class="page-title">Управление каталогом мероприятий и наград</h1>
                 <p class="muted-text">
-                    Добавляйте новые мероприятия для начисления баллов, пополняйте витрину поощрений и управляйте их
+                    Добавляйте новые мероприятия для начисления баллов, пополняйте витрину наград и управляйте их
                     доступностью.
                 </p>
                 <div class="mt-2" style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -304,7 +310,7 @@ $rewards = $pdo->query(
                 </section>
             <?php else: ?>
 
-                <!-- Блок 2: Витрина поощрений -->
+                <!-- Блок 2: Витрина наград -->
                 <section class="card">
                     <details class="mb-3" style="border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
                         <summary class="btn btn-primary btn-sm" style="cursor: pointer; list-style: none;">
@@ -382,7 +388,7 @@ $rewards = $pdo->query(
                                     <tr>
                                         <th style="width: 34px;"><input type="checkbox" id="selectAllRewards"
                                                 title="Выбрать все"></th>
-                                        <th>Поощрение</th>
+                                        <th>Награда</th>
                                         <th>Мин. статус</th>
                                         <th>Цена</th>
                                         <th>Остаток (шт.)</th>
