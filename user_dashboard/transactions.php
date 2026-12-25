@@ -166,7 +166,7 @@ if ($wallet) {
                             </thead>
                             <tbody>
                                 <?php foreach ($transactions as $tran): ?>
-                                    <?php $isIncrease = ($tran['operation_type'] === 'accrual'); ?>
+                                    <?php $isIncrease = ($tran['operation_type'] === 'increase'); ?>
                                     <tr>
                                         <td>
                                             <?= htmlspecialchars(formatDate($tran['created_at'], true)) ?>
@@ -182,7 +182,7 @@ if ($wallet) {
                                         <td>
                                             <?= htmlspecialchars($tran['reference_code'] ?? '—') ?>
                                         </td>
-                                        <td>
+                                        <td class="<?= $isIncrease ? 'success-text-bold' : 'danger-text-bold' ?>">
                                             <?= $isIncrease ? '+' : '-' ?>
                                             <?= (int) $tran['amount'] ?>
                                         </td>

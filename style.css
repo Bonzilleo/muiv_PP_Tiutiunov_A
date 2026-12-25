@@ -93,6 +93,11 @@ a:hover {
     color: var(--accent);
 }
 
+.danger-text-bold {
+    font-weight: 600;
+    color: var(--danger);
+}
+
 
 /* header */
 .site-header {

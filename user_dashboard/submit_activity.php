@@ -216,9 +216,9 @@ $myClaims = $claimsStmt->fetchAll();
                                         <td><?= htmlspecialchars($st['text']) ?></td>
                                         <td>
                                             <?php if ($claim['status'] === 'approved'): ?>
-                                                <strong>+<?= (int) $claim['awarded_points'] ?></strong>
+                                                <strong class="success-text-bold">+<?= (int) $claim['awarded_points'] ?></strong>
                                             <?php else: ?>
-                                                <span><?= (int) $claim['points_reward'] ?></span>
+                                                <span class="muted-text"><?= (int) $claim['points_reward'] ?></span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="muted-text"><?= htmlspecialchars($claim['manager_comment'] ?? '—') ?></td>

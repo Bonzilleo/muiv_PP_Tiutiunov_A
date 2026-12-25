@@ -2,6 +2,7 @@
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+
 }
 
 require_once __DIR__ . '/../db.php';
@@ -214,7 +215,7 @@ $recentTransactions = $tranStmt->fetchAll();
                             </thead>
                             <tbody>
                                 <?php foreach ($recentTransactions as $tran): ?>
-                                    <?php $isAccrual = ($tran['operation_type'] === 'accrual'); ?>
+                                    <?php $isIncrease = ($tran['operation_type'] === 'increase'); ?>
                                     <tr>
                                         <td>
                                             <?= htmlspecialchars(formatDate($tran['created_at'], true)) ?>
@@ -225,8 +226,8 @@ $recentTransactions = $tranStmt->fetchAll();
                                         <td><span class="role-tag">
                                                 <?= htmlspecialchars($tran['reference_code'] ?? '—') ?>
                                             </span></td>
-                                        <td class="<?= $isAccrual ? 'text-success-bold' : 'text-danger-bold' ?>">
-                                            <?= $isAccrual ? '+' : '-' ?>
+                                        <td class="<?= $isIncrease ? 'success-text-bold' : 'danger-text-bold' ?>">
+                                            <?= $isIncrease ? '+' : '-' ?>
                                             <?= (int) $tran['amount'] ?>
                                         </td>
                                         <td><strong>
@@ -238,7 +239,7 @@ $recentTransactions = $tranStmt->fetchAll();
                         </table>
                     </div>
                 <?php else: ?>
-                    <p class="text-muted-block">
+                    <p class="muted-text">
                         По вашему бонусному счёту пока нет операций. Выберите мероприятие и подайте первую заявку на
                         начисление баллов!
                     </p>

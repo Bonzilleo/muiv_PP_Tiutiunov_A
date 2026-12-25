@@ -12,6 +12,139 @@ requireRole(['admin', 'manager']);
 
 $managerId = (int) $_SESSION['user']['user_id'];
 
+// Обработка решения по заявке (Подтвердить или Отклонить)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['claim_id'], $_POST['decision'])) {
+    $claimId = (int)$_POST['claim_id'];
+    $decision = $_POST['decision'];
+    $managerComment = trim($_POST['manager_comment'] ?? '');
+
+    if (in_array($decision, ['approve', 'reject'], true) && $claimId > 0) {
+        try {
+            $pdo->beginTransaction();
+
+            $claimStmt = $pdo->prepare(
+                "SELECT ac.claim_id, ac.user_id, ac.status, a.title AS activity_title, a.points_reward
+                 FROM activity_claims ac
+                 JOIN activities a ON ac.activity_id = a.activity_id
+                 WHERE ac.claim_id = :cid
+                 FOR UPDATE"
+            );
+            $claimStmt->execute([':cid' => $claimId]);
+            $claim = $claimStmt->fetch();
+
+            if (!$claim || $claim['status'] !== 'pending') {
+                throw new RuntimeException('Заявка не найдена или уже была обработана ранее.');
+            }
+
+            // Если заявка отклонена ('reject'):
+            if ($decision === 'reject') {
+                if ($managerComment === '') {
+                    $managerComment = 'Документ не прошёл проверку. Уточните данные и подайте заявку повторно.';
+                }
+
+                $updReject = $pdo->prepare(
+                    "UPDATE activity_claims
+                     SET status = 'rejected', reviewed_by = :mid, manager_comment = :comment
+                     WHERE claim_id = :cid"
+                );
+                $updReject->execute([
+                    ':mid'     => $managerId,
+                    ':comment' => $managerComment,
+                    ':cid'     => $claimId,
+                ]);
+
+                $pdo->commit();
+                redirect('admin_dashboard/claims.php');
+            }
+
+            // Если заявка подтверждена ('approve'):
+            $walletStmt = $pdo->prepare(
+                "SELECT w.wallet_id, w.current_balance, w.total_earned, w.level_id, l.accrual_multiplier
+                 FROM user_wallets w
+                 JOIN loyalty_levels l ON w.level_id = l.level_id
+                 WHERE w.user_id = :uid
+                 FOR UPDATE"
+            );
+            $walletStmt->execute([':uid' => (int)$claim['user_id']]);
+            $wallet = $walletStmt->fetch();
+
+            if (!$wallet) {
+                throw new RuntimeException('У пользователя отсутствует бонусный счёт.');
+            }
+
+            // Расчитываем баллы с учётом повышающего коэффициента уровня
+            $basePoints = (int)$claim['points_reward'];
+            $multiplier = (float)$wallet['accrual_multiplier'];
+            $awardedPoints = (int)ceil($basePoints * $multiplier);
+
+            $newBalance = (int)$wallet['current_balance'] + $awardedPoints;
+            $newTotalEarned = (int)$wallet['total_earned'] + $awardedPoints;
+
+            // Проверяем, достиг ли участник нового уровня лояльности
+            $newLevelStmt = $pdo->prepare(
+                "SELECT level_id FROM loyalty_levels
+                 WHERE min_points <= :total_earned
+                 ORDER BY min_points DESC, sort_order DESC
+                 LIMIT 1"
+            );
+            $newLevelStmt->execute([':total_earned' => $newTotalEarned]);
+            $newLevelId = (int)($newLevelStmt->fetchColumn() ?: $wallet['level_id']);
+
+            if ($managerComment === '') {
+                $managerComment = 'Заявка подтверждена. Начислены баллы с учётом коэффициента уровня (x' . number_format($multiplier, 2, '.', '') . ').';
+            }
+
+            // После подтверждения обновляем данные в БД
+            // Обновляем заявку в таблице БД
+            $pdo->prepare(
+                "UPDATE activity_claims
+                 SET status = 'approved', reviewed_by = :mid, manager_comment = :comment, awarded_points = :pts
+                 WHERE claim_id = :cid"
+            )->execute([
+                ':mid'     => $managerId,
+                ':comment' => $managerComment,
+                ':pts'     => $awardedPoints,
+                ':cid'     => $claimId,
+            ]);
+
+            // Обновляем баланс и уровень счета
+            $pdo->prepare(
+                "UPDATE user_wallets
+                 SET current_balance = :bal, total_earned = :earned, level_id = :lid
+                 WHERE wallet_id = :wid"
+            )->execute([
+                ':bal'    => $newBalance,
+                ':earned' => $newTotalEarned,
+                ':lid'    => $newLevelId,
+                ':wid'    => (int)$wallet['wallet_id'],
+            ]);
+
+            // Фиксируем начисление в журнале операций
+            $pdo->prepare(
+                "INSERT INTO transactions (wallet_id, manager_id, operation_type, amount, balance_after, reason, reference_code)
+                 VALUES (:wid, :mid, 'increase', :amt, :bal, :reason, :ref)"
+            )->execute([
+                ':wid'    => (int)$wallet['wallet_id'],
+                ':mid'    => $managerId,
+                ':amt'    => $awardedPoints,
+                ':bal'    => $newBalance,
+                ':reason' => 'Подтверждение заявки #' . $claimId . ': ' . $claim['activity_title'],
+                ':ref'    => sprintf('CLAIM-%03d', $claimId),
+            ]);
+
+            $pdo->commit();
+
+            redirect('admin_dashboard/claims.php');
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            redirect('admin_dashboard/claims.php');
+        }
+    }
+}
+
 // Фильтр по статусу заявок
 $statusFilter = $_GET['status'] ?? 'pending';
 $allowedFilters = ['pending', 'approved', 'rejected', 'all'];
