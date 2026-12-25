@@ -40,6 +40,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':ddate' => $deadlineDate !== '' ? $deadlineDate : null,
                     ':org' => $organizer !== '' ? $organizer : 'Кафедра Бизнес-информатики МУИВ',
                 ]);
+
+                // Создаем новую новость о добавлении нового мероприятия
+                $authorId = (int)$_SESSION['user']['user_id'];
+                $newsStmt = $pdo->prepare(
+                    "INSERT INTO news (author_id, title, summary, content, image_path, published_at)
+                    VALUES (:author_id, :title, :summary, :content, NULL, NOW())"
+                );
+                $newsStmt->execute([
+                    ':author_id' => $authorId,
+                    ':title'     => 'Новое мероприятие: ' . $title,
+                    ':summary'   => 'Открыт приём заявок на начисление +' . $points . ' баллов за участие в мероприятии «' . $title . '».',
+                    ':content'   => ($desc !== '' ? $desc . "\n\n" : '')
+                                . 'Дата проведения: ' . formatDate($eventDate) . '. '
+                                . 'Начисление за подтверждённое участие: +' . $points . ' бонусных баллов.',
+                ]);
+
             } else {
             }
             redirect('admin_dashboard/catalog_manage.php?tab=activities');
@@ -83,6 +99,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':img' => $imagePath,
                     ':lvl' => $minLevelId,
                 ]);
+
+                // Создаем новую новость о добавлении новой награды
+                $authorId = (int)$_SESSION['user']['user_id'];
+                $newsStmt = $pdo->prepare(
+                    "INSERT INTO news (author_id, title, summary, content, image_path, published_at)
+                    VALUES (:author_id, :title, :summary, :content, :image_path, NOW())"
+                );
+                $newsStmt->execute([
+                    ':author_id'  => $authorId,
+                    ':title'      => 'Новое поощрение на витрине: ' . $title,
+                    ':summary'    => 'В каталоге поощрений появилась новая позиция «' . $title . '» стоимостью ' . $costPoints . ' баллов.',
+                    ':content'    => ($desc !== '' ? $desc . "\n\n" : '')
+                                . 'Категория: ' . $rewardType . '. '
+                                . 'Стоимость обмена: ' . $costPoints . ' баллов. Доступно на складе: ' . $stockQty . ' шт.',
+                    ':image_path' => $imagePath,
+                ]);
+
             } else {
             }
             redirect('admin_dashboard/catalog_manage.php?tab=rewards');

@@ -87,17 +87,6 @@ $messages = $stmt->fetchAll();
                             обращений обратной связи.
                         </p>
                     </div>
-                    <div class="mt-2" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <a href="reports_feedback.php?export=xlsx" class="btn btn-primary">
-                            Сводная ведомость (.xlsx)
-                        </a>
-                        <a href="reports_feedback.php?export=docx" class="btn btn-outline">
-                            Аналитическая справка (.docx)
-                        </a>
-                        <a href="reports_feedback.php?export=feedback_docx" class="btn btn-outline">
-                            Журнал обращений (.docx)
-                        </a>
-                    </div>
                 </div>
             </section>
 

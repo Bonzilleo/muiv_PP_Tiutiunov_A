@@ -86,9 +86,6 @@ if ($wallet) {
                             Здесь отображаются все начисления за активность и списания при обмене на поощрения.
                         </p>
                     </div>
-                    <a href=" " class="btn btn-outline">
-                        Выгрузить выписку (.xlsx)
-                    </a>
                 </div>
 
                 <form method="get" action="transactions.php"

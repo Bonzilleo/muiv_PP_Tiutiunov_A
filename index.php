@@ -41,7 +41,7 @@ try {
 
     // Выведем последние новости (до 3 записей)
     $newsStmt = $pdo->query(
-        "SELECT news_id, title, slug, summary, published_at
+        "SELECT news_id, title, summary, published_at
          FROM news
          ORDER BY published_at DESC
          LIMIT 3"
@@ -178,7 +178,7 @@ try {
                                     <span class="role-tag"
                                         style="margin-bottom: 8px; color: var(--text-main);"><?= htmlspecialchars($reward['reward_type']) ?></span>
                                     <h3 style="font-size: 1.08rem; margin-bottom: 8px;">
-                                        <a> 
+                                        <a href="reward_detail.php?id=<?= (int)$reward['reward_id'] ?>" style="color: var(--primary-dark);">
                                             <?= htmlspecialchars($reward['title']) ?>
                                         </a>
                                     </h3>
@@ -223,7 +223,7 @@ try {
                                         <?= htmlspecialchars(formatDate($item['published_at'])) ?>
                                     </div>
                                     <h3 style="font-size: 1.05rem; margin-bottom: 8px;">
-                                        <a>
+                                        <a href="news_article.php?id=<?= (int)$item['news_id'] ?>" style="color: var(--primary-dark);">
                                             <?= htmlspecialchars($item['title']) ?>
                                         </a>
                                     </h3>
