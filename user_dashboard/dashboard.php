@@ -75,6 +75,17 @@ $tranStmt = $pdo->prepare(
 $tranStmt->execute([':wid' => (int) $wallet['wallet_id']]);
 $recentTransactions = $tranStmt->fetchAll();
 
+// Получаем все обращения пользователя в службу обратной связи
+$feedbackStmt = $pdo->prepare(
+    "SELECT message_id, subject, message_text, status, reply_text, created_at
+     FROM feedback_messages
+     WHERE user_id = :uid
+     ORDER BY created_at DESC, message_id DESC"
+);
+$feedbackStmt->execute([':uid' => $userId]);
+$userFeedbackList = $feedbackStmt->fetchAll();
+
+
 ?>
 
 <!DOCTYPE html>
@@ -242,6 +253,66 @@ $recentTransactions = $tranStmt->fetchAll();
                     <p class="muted-text">
                         По вашему бонусному счёту пока нет операций. Выберите мероприятие и подайте первую заявку на
                         начисление баллов!
+                    </p>
+                <?php endif; ?>
+            </section>
+
+            <section class="card mt-3">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <h2 class="card-title" style="margin-bottom: 0;">Мои обращения</h2>
+                    <a href="<?= htmlspecialchars('../contacts.php') ?>" class="btn btn-sm btn-outline">Написать новое
+                        обращение</a>
+                </div>
+
+                <?php if (!empty($userFeedbackList)): ?>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Тема и сообщение</th>
+                                    <th>Статус</th>
+                                    <th>Ответ сотрудника</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($userFeedbackList as $fb): ?>
+                                    <?php $isAnswered = ($fb['status'] === 'answered'); ?>
+                                    <tr>
+                                        <td style="white-space: nowrap;">
+                                            <?= htmlspecialchars(formatDate($fb['created_at'], true)) ?>
+                                        </td>
+                                        <td>
+                                            <strong>
+                                                <?= htmlspecialchars($fb['subject']) ?>
+                                            </strong>
+                                            <div class="muted-text" style="margin-top: 4px; white-space: pre-line;">
+                                                <?= htmlspecialchars($fb['message_text']) ?>
+                                            </div>
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            <span>
+                                                <?= $isAnswered ? 'Получен ответ' : 'На рассмотрении' ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <?php if (!empty($fb['reply_text'])): ?>
+                                                <div style="white-space: pre-line;">
+                                                    <?= htmlspecialchars($fb['reply_text']) ?>
+                                                </div>
+                                            <?php else: ?>
+                                                <span class="muted-text">Ожидает ответа</span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p class="muted-text" style="margin-bottom: 0;">
+                        Вы ещё не отправляли обращений через форму обратной связи.
                     </p>
                 <?php endif; ?>
             </section>

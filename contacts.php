@@ -11,9 +11,12 @@ $errors = [];
 
 $currentUserDb = null;
 $formData = [
-    'subject' => '',
+    'sender_name'  => '',
+    'sender_email' => '',
+    'subject'      => '',
     'message_text' => '',
 ];
+
 
 // Если пользователь авторизован, получаем его актуальные ФИО и почту
 if (isCurrentUserLoggedIn()) {
@@ -21,16 +24,38 @@ if (isCurrentUserLoggedIn()) {
     $userStmt = $pdo->prepare("SELECT user_id, full_name, email FROM users WHERE user_id = :uid LIMIT 1");
     $userStmt->execute([':uid' => $userId]);
     $currentUserDb = $userStmt->fetch() ?: null;
+
+    if ($currentUserDb) {
+        $formData['sender_name']  = $currentUserDb['full_name'];
+        $formData['sender_email'] = $currentUserDb['email'];
+    }
 }
 
 // Обработка отправки формы
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$currentUserDb) {
-        redirect('login.php');
+
+    if ($currentUserDb) {
+        $senderName  = $currentUserDb['full_name'];
+        $senderEmail = $currentUserDb['email'];
+        $userIdToSave = (int) $currentUserDb['user_id'];
+    } else {
+        $senderName  = trim($_POST['sender_name'] ?? '');
+        $senderEmail = trim($_POST['sender_email'] ?? '');
+        $userIdToSave = null;
+
+        if ($senderName === '') {
+            $errors[] = 'Укажите ваше ФИО.';
+        }
+        if ($senderEmail === '' || !filter_var($senderEmail, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Укажите корректный адрес электронной почты.';
+        }
     }
 
-    $formData['subject'] = trim($_POST['subject'] ?? '');
+    $formData['sender_name']  = $senderName;
+    $formData['sender_email'] = $senderEmail;
+    $formData['subject']      = trim($_POST['subject'] ?? '');
     $formData['message_text'] = trim($_POST['message_text'] ?? '');
+
 
     if ($formData['subject'] === '') {
         $errors[] = 'Выберите тему обращения.';
@@ -47,10 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  VALUES (:user_id, :sender_name, :sender_email, :subject, :message_text, 'new')"
             );
             $stmt->execute([
-                ':user_id' => (int) $currentUserDb['user_id'],
-                ':sender_name' => $currentUserDb['full_name'],
-                ':sender_email' => $currentUserDb['email'],
-                ':subject' => $formData['subject'],
+                ':user_id'      => $userIdToSave,
+                ':sender_name'  => $senderName,
+                ':sender_email' => $senderEmail,
+                ':subject'      => $formData['subject'],
                 ':message_text' => $formData['message_text'],
             ]);
 
@@ -113,17 +138,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div style="margin-bottom: 14px;">
                         <strong style="display: block; color: var(--primary);">Координатор программы
                             лояльности:</strong>
-                        <span>WIP</span>
+                        <span>Отдел молодежной политики и воспитательной деятельности</span>
                     </div>
 
                     <div style="margin-bottom: 14px;">
                         <strong style="display: block; color: var(--primary);">Телефон и электронная почта:</strong>
-                        <span>Тел.: WIP</span><br>
-                        <span>Email: <a href="mailto:loyalty@muiv.ru">WIP</a></span>
+                        <span>Тел.: +7 (495) 500-03-63</span><br>
+                        <span>Email: <a href="mailto:loyalty@muiv.ru">info@muiv.ru</a></span>
                     </div>
 
                     <div>
-                        <strong style="display: block; color: var(--primary);">График выдачи поощрений и
+                        <strong style="display: block; color: var(--primary);">График выдачи наград и
                             консультаций:</strong>
                         <span>Пн–Пт: с 10:00 до 18:00 (перерыв с 13:00 до 14:00)</span><br>
                         <span>Сб, Вс — выходные дни</span>
@@ -133,7 +158,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="card">
                     <h2 class="card-title">Форма обратной связи</h2>
 
-                    <?php if ($currentUserDb): ?>
                         <?php if (!empty($errors)): ?>
                             <div class="alert alert-danger">
                                 <ul style="padding-left: 18px; margin: 0;">
@@ -146,15 +170,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <form method="post" action="<?= htmlspecialchars('contacts.php') ?>" novalidate>
                             <div class="form-group">
-                                <label class="form-label">Ваше ФИО</label>
-                                <input type="text" class="form-control"
-                                    value="<?= htmlspecialchars($currentUserDb['full_name']) ?>" readonly disabled>
+                                <label for="sender_name" class="form-label">
+                                    Ваше ФИО <?php if (!$currentUserDb): ?><span
+                                            style="color: var(--danger);">*</span><?php endif; ?>
+                                </label>
+                                <input type="text" id="sender_name" name="sender_name" class="form-control"
+                                    value="<?= htmlspecialchars($formData['sender_name']) ?>"
+                                    placeholder="Иванов Иван Иванович" <?= $currentUserDb ? 'readonly disabled' : 'required' ?>>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Электронная почта</label>
-                                <input type="email" class="form-control"
-                                    value="<?= htmlspecialchars($currentUserDb['email']) ?>" readonly disabled>
+                                <label for="sender_email" class="form-label">
+                                    Электронная почта <?php if (!$currentUserDb): ?><span
+                                            style="color: var(--danger);">*</span><?php endif; ?>
+                                </label>
+                                <input type="email" id="sender_email" name="sender_email" class="form-control"
+                                    value="<?= htmlspecialchars($formData['sender_email']) ?>" placeholder="example@muiv.ru"
+                                    <?= $currentUserDb ? 'readonly disabled' : 'required' ?>>
                             </div>
 
                             <div class="form-group">
@@ -191,16 +223,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 Отправить сообщение
                             </button>
                         </form>
-                    <?php else: ?>
-                        <div class="alert alert-info mb-2">
-                            Отправка обращений через форму обратной связи доступна только авторизованным участникам
-                            программы лояльности.
-                        </div>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <a href="login.php" class="btn btn-primary">Войти в личный кабинет</a>
-                            <a href="register.php" class="btn btn-outline">Зарегистрироваться</a>
-                        </div>
-                    <?php endif; ?>
                 </div>
             </section>
         </div>
