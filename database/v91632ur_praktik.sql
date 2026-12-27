@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Хост: localhost
--- Время создания: Дек 27 2026 г., 18:41
+-- Время создания: Дек 27 2026 г., 21:52
 -- Версия сервера: 8.4.8-8-beget-1-2
 -- Версия PHP: 8.3.38
 
@@ -91,7 +91,7 @@ INSERT INTO `activity_categories` (`category_id`, `category_name`, `short_code`,
 -- Структура таблицы `activity_claims`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 25 2026 г., 19:35
+-- Последнее обновление: Дек 27 2026 г., 15:52
 --
 
 DROP TABLE IF EXISTS `activity_claims`;
@@ -115,7 +115,9 @@ CREATE TABLE `activity_claims` (
 INSERT INTO `activity_claims` (`claim_id`, `user_id`, `activity_id`, `reviewed_by`, `proof_file_path`, `participant_comment`, `manager_comment`, `awarded_points`, `status`, `created_at`) VALUES
 (1, 1, 2, 3, 'uploads/proofs/proof_1_1295952c022548c9.png', '', 'Требуется скан копия сертификата', 0, 'rejected', '2026-12-25 19:37:37'),
 (2, 1, 3, 3, 'uploads/proofs/proof_1_e947390231ef9348.png', '', 'Заявка подтверждена. Начислены баллы с учётом коэффициента уровня (x1.00).', 600, 'approved', '2026-12-25 19:37:52'),
-(3, 1, 5, 3, 'uploads/proofs/proof_1_b8f52b4cd8738b8d.png', '', 'Требуется фото отчет', 0, 'rejected', '2026-12-25 19:41:18');
+(3, 1, 5, 3, 'uploads/proofs/proof_1_b8f52b4cd8738b8d.png', '', 'Требуется фото отчет', 0, 'rejected', '2026-12-25 19:41:18'),
+(4, 4, 1, 3, 'uploads/proofs/proof_4_4c773b83bc21828f.png', 'Тест', 'Некорретный файл', 0, 'rejected', '2026-12-27 18:50:03'),
+(5, 4, 5, 3, 'uploads/proofs/proof_4_64da78f18ac246c0.png', 'тестовый забег', 'Принято', 400, 'approved', '2026-12-27 18:51:00');
 
 -- --------------------------------------------------------
 
@@ -123,7 +125,7 @@ INSERT INTO `activity_claims` (`claim_id`, `user_id`, `activity_id`, `reviewed_b
 -- Структура таблицы `feedback_messages`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 27 2026 г., 15:25
+-- Последнее обновление: Дек 27 2026 г., 16:02
 --
 
 DROP TABLE IF EXISTS `feedback_messages`;
@@ -147,7 +149,9 @@ INSERT INTO `feedback_messages` (`message_id`, `user_id`, `sender_name`, `sender
 (1, 1, 'Тютюнов Андрей Павлович', 'tiutiunovap@muiv.ru', 'Начисление баллов за мероприятие', 'Добрый день!\r\n\r\nПодскажите когда зачислят баллы за участие в фестивале талантов?\r\nЯ выслал диплом для подтверждения участия', 'new', NULL, '2026-12-25 19:51:44'),
 (2, 1, 'Тютюнов Андрей Павлович', 'tiutiunovap@muiv.ru', 'Обмен баллов и выдача поощрений', 'Добрый день!\r\n\r\nПодскажите, есть ли еще в наличии фирменные футболки МУИВ?', 'answered', 'Добрый день!\r\nФутболки есть в наличии, актуальная информация о награде доступна на витрине наград', '2026-12-25 19:52:58'),
 (3, NULL, 'Василий', 'vasily@mail.ru', 'Технический вопрос по работе личного кабинета', 'Добрый день!\r\n\r\nУ меня заблокировали аккаунт, к кому обращаться?', 'new', NULL, '2026-12-27 18:23:13'),
-(4, 1, 'Тютюнов Андрей Павлович', 'tiutiunovap@muiv.ru', 'Подтверждение статуса заявки', 'Добрый день!\r\nПодскажите по мероприятию \"День открытых дверей\", как подтвердить участие?', 'new', NULL, '2026-12-27 18:25:09');
+(4, 1, 'Тютюнов Андрей Павлович', 'tiutiunovap@muiv.ru', 'Подтверждение статуса заявки', 'Добрый день!\r\nПодскажите по мероприятию \"День открытых дверей\", как подтвердить участие?', 'answered', 'тест', '2026-12-27 18:25:09'),
+(5, NULL, 'Иван Тестович', 'IvanTest@yahoo.com', 'Подтверждение статуса заявки', 'Тестовое сообщение', 'new', NULL, '2026-12-27 18:46:24'),
+(6, 4, 'Василий Тестович Иванов', 'ivantest@muiv.ru', 'Начисление баллов за мероприятие', 'Тест №2', 'new', NULL, '2026-12-27 19:02:53');
 
 -- --------------------------------------------------------
 
@@ -174,8 +178,8 @@ CREATE TABLE `loyalty_levels` (
 
 INSERT INTO `loyalty_levels` (`level_id`, `level_name`, `min_points`, `accrual_multiplier`, `badge_color`, `privileges_text`, `sort_order`) VALUES
 (1, 'Базовый', 0, 1.00, '#64748b', 'Стартовый статус участника. Доступ к базовым позициям витрины наград и участию во всех мероприятиях.', 1),
-(2, 'Серебряный', 300, 1.15, '#0284c7', 'Повышенный коэффициент начисления (+15%), доступ к фирменному мерчу МУИВ и электронным сертификатам.', 2),
-(3, 'Золотой', 800, 1.30, '#d97706', 'Повышенный коэффициент начисления (+30%), приоритетная регистрация на проектные интенсивы и доступ к премиум-наградам.', 3);
+(2, 'Серебряный', 300, 1.15, '#0284c7', 'Повышенный коэффициент начисления (+15%), доступ к фирменному мерчу МУИВ и расширенному ассортименту наград.', 2),
+(3, 'Золотой', 800, 1.30, '#d97706', 'Повышенный коэффициент начисления (+30%) и доступ к премиум-наградам.', 3);
 
 -- --------------------------------------------------------
 
@@ -222,7 +226,7 @@ INSERT INTO `news` (`news_id`, `author_id`, `title`, `summary`, `content`, `imag
 -- Структура таблицы `rewards`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 25 2026 г., 19:34
+-- Последнее обновление: Дек 27 2026 г., 15:53
 --
 
 DROP TABLE IF EXISTS `rewards`;
@@ -247,7 +251,7 @@ INSERT INTO `rewards` (`reward_id`, `title`, `reward_type`, `description`, `cost
 (1, 'Фирменный блокнот с символикой МУИВ', 'Сувениры', 'Качественный ежедневник формата А5 в твёрдой обложке.', 100, 200, 1, NULL, 1, '2026-12-25 19:18:48'),
 (2, 'Фирменный термостакан МУИВ', 'Сувениры', 'Металлический термостакан объёмом 450 мл с двойными стенками и логотипом университета.', 150, 99, 1, NULL, 1, '2026-12-25 19:20:06'),
 (3, 'Футболка с логотипом «Московский университет им. С.Ю. Витте»', 'Мерч университета', '', 300, 50, 2, NULL, 1, '2026-12-25 19:21:41'),
-(4, 'Настольный календарь МУИВ на учебный год', 'Сувениры', 'Перекидной настольный календарь с символикой ЧОУВО «Московский университет имени С.Ю. Витте».', 80, 149, 1, NULL, 1, '2026-12-25 19:23:23'),
+(4, 'Настольный календарь МУИВ на учебный год', 'Сувениры', 'Перекидной настольный календарь с символикой ЧОУВО «Московский университет имени С.Ю. Витте».', 80, 148, 1, NULL, 1, '2026-12-25 19:23:23'),
 (5, 'Фирменный рюкзак МУИВ', 'Мерч университета', NULL, 1000, 0, 3, NULL, 0, '2026-12-25 19:24:18'),
 (6, 'Толстовка с логотипом «Московский университет им. С.Ю. Витте»', 'Мерч университета', 'Фирменная хлопковая толстовка тёмно-синего цвета с вышитой эмблемой МУИВ (размеры S–XL на выбор при получении).', 450, 30, 2, NULL, 1, '2026-12-25 19:24:52'),
 (7, 'Городской рюкзак МУИВ', 'Мерч университета', 'Городской рюкзак с защитным отделением для ноутбука. Доступен участникам со статусом «Золотой».', 800, 10, 3, 'uploads/rewards/reward_a05455739d63.png', 1, '2026-12-25 19:27:42');
@@ -258,7 +262,7 @@ INSERT INTO `rewards` (`reward_id`, `title`, `reward_type`, `description`, `cost
 -- Структура таблицы `reward_orders`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 25 2026 г., 16:50
+-- Последнее обновление: Дек 27 2026 г., 15:55
 --
 
 DROP TABLE IF EXISTS `reward_orders`;
@@ -280,7 +284,8 @@ CREATE TABLE `reward_orders` (
 
 INSERT INTO `reward_orders` (`order_id`, `user_id`, `reward_id`, `points_spent`, `pickup_code`, `pickup_location`, `status`, `created_at`, `issued_at`) VALUES
 (1, 1, 2, 150, 'MUIV-3741', 'Главный корпус, ауд. 314 (Кафедра Бизнес-информатики)', 'new', '2026-12-25 19:50:12', NULL),
-(2, 1, 4, 80, 'MUIV-6629', 'Главный корпус, ауд. 314 (Кафедра Бизнес-информатики)', 'new', '2026-12-25 19:50:18', NULL);
+(2, 1, 4, 80, 'MUIV-6629', 'Главный корпус, ауд. 314 (Кафедра Бизнес-информатики)', 'new', '2026-12-25 19:50:18', NULL),
+(3, 4, 4, 80, 'MUIV-4025', 'Главный корпус, ауд. 314 (Кафедра Бизнес-информатики)', 'issued', '2026-12-27 18:53:24', '2026-12-27 18:55:26');
 
 -- --------------------------------------------------------
 
@@ -314,7 +319,7 @@ INSERT INTO `roles` (`role_id`, `role_code`, `role_name`, `description`, `access
 -- Структура таблицы `transactions`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 25 2026 г., 17:20
+-- Последнее обновление: Дек 27 2026 г., 15:53
 --
 
 DROP TABLE IF EXISTS `transactions`;
@@ -339,7 +344,9 @@ INSERT INTO `transactions` (`transaction_id`, `wallet_id`, `manager_id`, `operat
 (2, 1, NULL, 'deduction', 150, 450, 'Обмен баллов: Фирменный термостакан МУИВ', 'MUIV-3741', '2026-12-25 19:50:12'),
 (3, 1, NULL, 'deduction', 80, 370, 'Обмен баллов: Настольный календарь МУИВ на учебный год', 'MUIV-6629', '2026-12-25 19:50:18'),
 (4, 1, 2, 'increase', 100, 470, 'Ручная корректировка администратором: Тест', 'MANUAL-ADJ', '2026-12-25 20:20:23'),
-(5, 1, 2, 'deduction', 100, 370, 'Ручная корректировка администратором: Списывание ошибочной операции', 'MANUAL-ADJ', '2026-12-25 20:20:43');
+(5, 1, 2, 'deduction', 100, 370, 'Ручная корректировка администратором: Списывание ошибочной операции', 'MANUAL-ADJ', '2026-12-25 20:20:43'),
+(6, 4, 3, 'increase', 400, 400, 'Подтверждение заявки #5: Фестиваль талантов', 'CLAIM-005', '2026-12-27 18:51:48'),
+(7, 4, NULL, 'deduction', 80, 320, 'Обмен баллов: Настольный календарь МУИВ на учебный год', 'MUIV-4025', '2026-12-27 18:53:24');
 
 -- --------------------------------------------------------
 
@@ -347,7 +354,7 @@ INSERT INTO `transactions` (`transaction_id`, `wallet_id`, `manager_id`, `operat
 -- Структура таблицы `users`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 25 2026 г., 16:50
+-- Последнее обновление: Дек 27 2026 г., 16:00
 --
 
 DROP TABLE IF EXISTS `users`;
@@ -373,7 +380,8 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`user_id`, `role_id`, `email`, `password_hash`, `full_name`, `student_card_number`, `faculty`, `study_group`, `phone`, `avatar_path`, `is_active`, `created_at`) VALUES
 (1, 3, 'tiutiunovap@muiv.ru', '$2y$12$c0C0/AN7ciEEGIVkiqY9TuCWQTRzZcA7Rky2w0wWy/NVXFw0orqPG', 'Тютюнов Андрей Павлович', '70196969', 'Факультет информационных технологий', 'н.ИВДт 30.1/Б2-22', '+7(916)323-29-97', 'uploads/avatars/avatar_1_6e2a7d1878b3bb51.png', 1, '2026-12-25 18:46:22'),
 (2, 1, 'admin_loyalty@muiv.ru', '$2y$12$rBQnbKCYIZFaDC0OYAYZcO1PjMuN5//LHh/gnyNBoTJ7enoUX3QOu', 'Администратор', '-', 'Факультет информационных технологий', '-', '-', NULL, 1, '2026-12-25 18:54:55'),
-(3, 2, 'manager1@muiv.ru', '$2y$12$/adymaXr6XPbB0w2yyK5COhqOA6h.JCvigz7mOS.TErbgiGc251K2', 'Федоров Олег Дмитриевич', '-', 'Факультет информационных технологий', '-', '-', NULL, 1, '2026-12-25 18:55:57');
+(3, 2, 'manager1@muiv.ru', '$2y$12$/adymaXr6XPbB0w2yyK5COhqOA6h.JCvigz7mOS.TErbgiGc251K2', 'Федоров Олег Дмитриевич', '-', 'Факультет информационных технологий', '-', '-', NULL, 1, '2026-12-25 18:55:57'),
+(4, 3, 'ivantest@muiv.ru', '$2y$12$7TSAMa5HwFi9sqFJ0eErweHEj4jHbqkUVAI5nphFZt4qeUEd5/1da', 'Василий Тестович Иванов', '123512233641', 'Факультет информационных технологий', 'Test010101', '01010101', NULL, 1, '2026-12-27 18:48:09');
 
 -- --------------------------------------------------------
 
@@ -381,7 +389,7 @@ INSERT INTO `users` (`user_id`, `role_id`, `email`, `password_hash`, `full_name`
 -- Структура таблицы `user_wallets`
 --
 -- Создание: Дек 25 2026 г., 15:36
--- Последнее обновление: Дек 25 2026 г., 17:20
+-- Последнее обновление: Дек 27 2026 г., 15:53
 --
 
 DROP TABLE IF EXISTS `user_wallets`;
@@ -403,7 +411,8 @@ CREATE TABLE `user_wallets` (
 INSERT INTO `user_wallets` (`wallet_id`, `user_id`, `level_id`, `account_number`, `current_balance`, `total_earned`, `total_spent`, `updated_at`) VALUES
 (1, 1, 2, 'MUIV-2026-0001', 370, 700, 330, '2026-12-25 20:20:43'),
 (2, 2, 1, 'MUIV-2026-0002', 0, 0, 0, '2026-12-25 18:54:55'),
-(3, 3, 1, 'MUIV-2026-0003', 0, 0, 0, '2026-12-25 18:55:57');
+(3, 3, 1, 'MUIV-2026-0003', 0, 0, 0, '2026-12-25 18:55:57'),
+(4, 4, 2, 'MUIV-2026-0004', 320, 400, 80, '2026-12-27 18:53:24');
 
 --
 -- Индексы сохранённых таблиц
@@ -527,13 +536,13 @@ ALTER TABLE `activity_categories`
 -- AUTO_INCREMENT для таблицы `activity_claims`
 --
 ALTER TABLE `activity_claims`
-  MODIFY `claim_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `claim_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT для таблицы `feedback_messages`
 --
 ALTER TABLE `feedback_messages`
-  MODIFY `message_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `message_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT для таблицы `loyalty_levels`
@@ -557,7 +566,7 @@ ALTER TABLE `rewards`
 -- AUTO_INCREMENT для таблицы `reward_orders`
 --
 ALTER TABLE `reward_orders`
-  MODIFY `order_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `order_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT для таблицы `roles`
@@ -569,19 +578,19 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT для таблицы `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `transaction_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `transaction_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT для таблицы `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `user_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT для таблицы `user_wallets`
 --
 ALTER TABLE `user_wallets`
-  MODIFY `wallet_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `wallet_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Ограничения внешнего ключа сохраненных таблиц
